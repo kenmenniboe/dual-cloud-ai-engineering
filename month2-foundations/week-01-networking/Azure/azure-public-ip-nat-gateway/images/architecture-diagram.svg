@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="820" viewBox="0 0 1180 820" font-family="Arial, Helvetica, sans-serif">
+<title>Azure Public IP + NAT Gateway — Outbound-Only Internet Access</title>
+<defs><marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#232F3E"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#687078"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D13212"/></marker></defs>
+<rect width="1180" height="820" fill="#FFFFFF"/>
+<text x="590" y="40" text-anchor="middle" font-size="22" font-weight="bold" fill="#232F3E">Azure Public IP + NAT Gateway — Outbound-Only Internet Access</text>
+<rect x="20" y="110" width="170" height="300" rx="7" fill="none" stroke="#545B64" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="30" y="128" font-size="12" fill="#545B64" font-weight="bold">Admin</text>
+<rect x="220" y="70" width="800" height="640" rx="7" fill="none" stroke="#232F3E" stroke-width="2"/>
+<text x="230" y="89" font-size="13" fill="#232F3E" font-weight="bold">rg-natgw-lab</text>
+<rect x="250" y="110" width="560" height="570" rx="7" fill="none" stroke="#0078D4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="260" y="128" font-size="12" fill="#0078D4" font-weight="bold">vnet-natgw-lab (10.10.0.0/16)</text>
+<rect x="280" y="150" width="380" height="200" rx="7" fill="#EAF3FB" stroke="#0078D4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="290" y="168" font-size="12" fill="#0078D4" font-weight="bold">AzureBastionSubnet 10.10.2.0/26</text>
+<rect x="280" y="410" width="500" height="240" rx="7" fill="#EAF3FB" stroke="#0078D4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="290" y="428" font-size="12" fill="#0078D4" font-weight="bold">snet-workload 10.10.1.0/24</text>
+<text x="290" y="442" font-size="10" fill="#0078D4">NAT Gateway attached here</text>
+<rect x="1040" y="110" width="120" height="300" rx="7" fill="none" stroke="#545B64" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1050" y="128" font-size="12" fill="#545B64" font-weight="bold">Internet</text>
+<rect x="20" y="725" width="1140" height="68" rx="6" fill="#F7F8F8" stroke="#D5DBDB"/>
+<rect x="470" y="737" width="14" height="14" rx="2" fill="#0078D4"/>
+<rect x="563" y="737" width="14" height="14" rx="2" fill="#773ADC"/>
+<rect x="637" y="737" width="14" height="14" rx="2" fill="#545B64"/>
+<path d="M137 240 H446" fill="none" stroke="#232F3E" stroke-width="2" marker-end="url(#ad)"/>
+<path d="M480 272 V496" fill="none" stroke="#232F3E" stroke-width="2" marker-end="url(#ad)"/>
+<path d="M512 530 H866" fill="none" stroke="#232F3E" stroke-width="2" marker-end="url(#ad)"/>
+<path d="M900 496 V294" fill="none" stroke="#232F3E" stroke-width="2" marker-end="url(#ad)"/>
+<path d="M932 260 H1066" fill="none" stroke="#232F3E" stroke-width="2" marker-end="url(#ad)"/>
+<path d="M40 744 H86" stroke="#232F3E" stroke-width="2" marker-end="url(#ad)"/>
+<path d="M240 744 H286" stroke="#687078" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ag)"/>
+<g transform="translate(73,208)"><rect width="64" height="64" rx="7" fill="#545B64"/><rect x="16" y="16" width="32" height="22" rx="2" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 46 H54 L50 40 H14 Z" fill="#fff"/></g>
+<text x="105" y="287" font-size="12" fill="#232F3E" text-anchor="middle" font-weight="bold" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Azure Portal</text>
+<text x="105" y="301" font-size="10" fill="#545B64" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">browser</text>
+<g transform="translate(448,208)"><rect width="64" height="64" rx="7" fill="#0078D4"/><path d="M14 52 V24 H20 V18 H26 V24 H38 V18 H44 V24 H50 V52 Z" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 52 V40 Q32 34 36 40 V52" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="521" y="238" font-size="12" fill="#232F3E" font-weight="bold" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">bastion-natgw-lab</text>
+<text x="521" y="252" font-size="10" fill="#545B64" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">browser SSH</text>
+<g transform="translate(448,498)"><rect width="64" height="64" rx="7" fill="#773ADC"/><rect x="12" y="14" width="40" height="28" rx="2" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 52 H40 M32 42 V52" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="22" y="22" width="20" height="12" fill="#fff"/></g>
+<text x="480" y="577" font-size="12" fill="#232F3E" text-anchor="middle" font-weight="bold" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">vm-jumpbox</text>
+<text x="480" y="591" font-size="10" fill="#545B64" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Ubuntu 24.04</text>
+<text x="480" y="604" font-size="10" fill="#545B64" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">no public IP on NIC</text>
+<text x="240" y="232" font-size="11" fill="#232F3E" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">1 HTTPS :443</text>
+<text x="490" y="390" font-size="11" fill="#232F3E" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">2 SSH</text>
+<g transform="translate(868,498)"><rect width="64" height="64" rx="7" fill="#0078D4"/><path d="M14 24 H46 M40 18 L46 24 L40 30" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 42 H18 M24 36 L18 42 L24 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="900" y="577" font-size="12" fill="#232F3E" text-anchor="middle" font-weight="bold" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">natgw-lab</text>
+<text x="900" y="591" font-size="10" fill="#545B64" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Standard v1 · no zone</text>
+<text x="680" y="522" font-size="11" fill="#232F3E" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">3 outbound only (SNAT)</text>
+<g transform="translate(868,228)"><rect width="64" height="64" rx="7" fill="#0078D4"/><text x="32" y="39" text-anchor="middle" font-size="20" font-weight="bold" fill="#fff">IP</text></g>
+<text x="900" y="179" font-size="12" fill="#232F3E" text-anchor="middle" font-weight="bold" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">pip-natgw-lab</text>
+<text x="900" y="193" font-size="10" fill="#545B64" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Standard · static</text>
+<text x="900" y="206" font-size="10" fill="#545B64" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">zone-redundant</text>
+<text x="900" y="219" font-size="10" fill="#545B64" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">&lt;NAT public IP&gt;</text>
+<text x="910" y="400" font-size="11" fill="#232F3E" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">4 uses</text>
+<g transform="translate(1068,228)"><rect width="64" height="64" rx="7" fill="#545B64"/><circle cx="32" cy="32" r="18" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="32" cy="32" rx="8" ry="18" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 32 H50 M17 22 H47 M17 42 H47" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="1100" y="307" font-size="12" fill="#232F3E" text-anchor="middle" font-weight="bold" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">ifconfig.me</text>
+<text x="1100" y="321" font-size="10" fill="#545B64" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">apt repos</text>
+<text x="999" y="252" font-size="11" fill="#232F3E" text-anchor="middle" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">egress</text>
+<text x="640" y="610" font-size="10" fill="#545B64" text-anchor="middle" font-style="italic" stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round">no inbound from the internet</text>
+<text x="94" y="748" font-size="11" fill="#232F3E">Main flow (numbered)</text>
+<text x="294" y="748" font-size="11" fill="#232F3E">Supporting / optional flow</text>
+<text x="490" y="748" font-size="11" fill="#232F3E">Networking</text>
+<text x="583" y="748" font-size="11" fill="#232F3E">Compute</text>
+<text x="657" y="748" font-size="11" fill="#232F3E">External</text>
+<text x="40" y="770" font-size="11" fill="#232F3E">Verified: curl ifconfig.me → the NAT public IP and sudo apt update OK · Negative test: detach NAT Gateway → curl times out; reattach → restored.</text>
+<text x="40" y="786" font-size="11" fill="#232F3E">NAT Gateway Standard v1 is zonal only; StandardV2 is zone-redundant but needs StandardV2 public IPs. Basic public IP SKU retired Sept 30, 2025.</text>
+</svg>

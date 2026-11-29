@@ -161,7 +161,7 @@ Session scope: instance type taxonomy, Security Group internals, IAM roles/insta
 
 ## Architecture Diagram
 
-![EC2 fundamentals session architecture](./diagram.svg)
+![EC2 fundamentals session architecture](images/diagram.svg)
 
 Shows: SG union behavior (two SGs merging, most-permissive-wins), the IAM role/instance-profile call path to AWS APIs, and the correct Spot teardown order (cancel request → terminate instance).
 

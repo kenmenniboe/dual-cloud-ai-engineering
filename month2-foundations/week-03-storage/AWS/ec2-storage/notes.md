@@ -243,7 +243,7 @@ Handled transparently via **KMS keys (AES-256)**, minimal latency impact.
 
 ## Final Architecture Diagram
 
-![Final architecture: EC2 instances across two AZs with EBS volumes, a snapshot feeding a cross-AZ volume and an encrypted volume, a custom AMI, and a Regional EFS file system mounted in both AZs](images/architecture-diagram.svg)
+![Final architecture: EC2 instances across two AZs with EBS volumes, a snapshot feeding a cross-AZ volume and an encrypted volume, a custom AMI, and a Regional EFS file system mounted in both AZs](images/diagram.svg)
 
 ---
 

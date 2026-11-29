@@ -158,7 +158,7 @@ A managed resource giving an entire **subnet outbound-only** internet access thr
 
 ## 9. Architecture Diagram
 
-![NAT Gateway lab architecture](diagram.svg)
+![NAT Gateway lab architecture](images/architecture-diagram.svg)
 
 Yellow path = Bastion inbound management (RDP/SSH into the jumpbox). Green path = NAT Gateway outbound-only SNAT (jumpbox → internet). Both paths are independent — the jumpbox itself never has a Public IP.
 

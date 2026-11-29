@@ -1,7 +1,7 @@
 # Amazon Route 53 — DNS, Records, Routing Policies & Health Checks
 
 **Cert track:** AWS Solutions Architect – Associate (SAA-C03)
-**Lab domain:** `example.com` (already owned, hosted in Route 53)
+**Lab domain:** `example.com` (placeholder for the real domain used in the lab, hosted in Route 53)
 **Regions used:** eu-central-1 (Frankfurt), us-east-1 (N. Virginia), ap-southeast-1 (Singapore)
 
 ## What I learned

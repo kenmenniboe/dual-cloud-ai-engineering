@@ -99,7 +99,7 @@ MFA device types: virtual (authenticator app — Google Authenticator single-acc
 
 ## Architecture Diagram
 
-![AWS IAM account architecture diagram showing the root user, the lab-admin IAM user inside Admin_group, a directly-attached custom policy, the DemoRoleForEC2 role, the account password policy, billing console access gated by root, CLI access via a named profile, and the audit tools](images/architecture-diagram.svg)
+![AWS IAM account architecture diagram showing the root user, the lab IAM user inside Admin_group, a directly-attached custom policy, the DemoRoleForEC2 role, the account password policy, billing console access gated by root, CLI access via a named profile, and the audit tools](images/diagram.svg)
 
 Root creates the account setup (IAM user, group, password policy) and is the only identity that can toggle billing access on. `lab-admin` sits in `Admin_group` (inherited `AdministratorAccess` + `Billing`) and also has the `IAMReadNamesOnly` policy attached directly. Access keys connect the local CLI to the account under a named profile. `DemoRoleForEC2` sits ready for a future EC2 instance to assume. The Credential Report and Last Accessed tab audit the whole setup.
 
