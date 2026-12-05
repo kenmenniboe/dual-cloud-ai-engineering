@@ -44,6 +44,7 @@ Every lab folder follows the same layout:
 
 ### Storage, databases and analytics
 - [S3](month2-foundations/week-03-storage/AWS/aws-s3) · [EC2 storage](month2-foundations/week-03-storage/AWS/ec2-storage) · [Storage Gateway, FSx, DataSync](month2-foundations/week-03-storage/AWS/aws-storage-extras)
+- Azure: [Storage accounts and access](month2-foundations/week-03-storage/Azure/azure-storage-accounts-access)
 - [RDS, Aurora, ElastiCache](month2-foundations/week-05-databases/aws-rds-aurora-elasticache) · [DynamoDB, Glue, Athena](month2-foundations/week-05-databases/aws-databases-analytics-ml)
 
 ### Application integration and serverless
