@@ -53,6 +53,7 @@ Every lab folder follows the same layout:
 ### Infrastructure as Code
 - [Terraform: first EC2 instance](terraform/aws/terraform-first-ec2)
 - [Terraform: state, drift and refresh](terraform/aws/terraform-state)
+- [Terraform: security group, EC2, Elastic IP, outputs and variables](terraform/aws/terraform-sg-eip-variables)
 
 ### Linux, web servers and scripting
 - [Nginx on CentOS and Ubuntu](docs/projects-portfolio/nginx-centos-ubuntu) · [IIS with SSL](docs/projects-portfolio/windows-server-iis-ssl) · [Azure App Service custom domain](docs/projects-portfolio/azure-app-service-custom-domain) · [Azure Functions](docs/projects-portfolio/azure-functions-http-trigger)
