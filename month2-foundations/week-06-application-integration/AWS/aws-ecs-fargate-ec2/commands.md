@@ -1,4 +1,4 @@
-# Commands: ECS on Fargate and EC2 (Menniboe Farm)
+# Commands: ECS on Fargate and EC2 (the farm)
 
 Every command from the session, copy-paste ready. Shell: **zsh on macOS (Apple Silicon)**.
 
@@ -28,11 +28,11 @@ docker version --format '{{.Server.Version}}'
 aws --version
 aws sts get-caller-identity
 
-mkdir -p ~/labs/menniboe-farm && cd ~/labs/menniboe-farm
+mkdir -p ~/labs/farm && cd ~/labs/farm
 
 export AWS_REGION=us-east-1
 export ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-export REPO=menniboe-farm
+export REPO=farm
 export ECR_URI=$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
 export CLUSTER=DemoCluster
 ```
@@ -46,10 +46,10 @@ server {
     location / {
         default_type text/html;
         return 200 '<html><body style="font-family:sans-serif;text-align:center;margin-top:60px">
-<h1>Menniboe Farm</h1>
+<h1>The farm</h1>
 <p>Served by container: <b>$hostname</b></p>
 <p>Container IP: <b>$server_addr</b></p>
-<p>Image: menniboe-farm:1.0</p>
+<p>Image: farm:1.0</p>
 </body></html>';
     }
 }
@@ -71,7 +71,7 @@ RUN apk upgrade --no-cache
 COPY default.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80
 EOF
-sed -i '' 's/menniboe-farm:1.0/menniboe-farm:1.1/' default.conf   # macOS sed
+sed -i '' 's/farm:1.0/farm:1.1/' default.conf   # macOS sed
 ```
 
 ## 3. Docker build and local test
@@ -85,7 +85,7 @@ docker image inspect $REPO:1.0 --format '{{.Os}}/{{.Architecture}}'   # expect l
 docker run -d --platform linux/amd64 -p 8080:80 --name farm $REPO:1.0
 sleep 3
 curl -s localhost:8080/health; echo
-curl -s localhost:8080 | grep -E "Menniboe|container|IP"
+curl -s localhost:8080 | grep -E "the farm|container|IP"
 docker rm -f farm
 
 # Check which nginx version a tag really ships
@@ -137,12 +137,12 @@ echo $VPC_ID; echo $SUBNETS
 
 # ALB SG: HTTP from anywhere
 export ALB_SG=$(aws ec2 create-security-group --group-name farm-alb-sg \
-  --description "Menniboe farm ALB" --vpc-id $VPC_ID --query GroupId --output text)
+  --description "the farm ALB" --vpc-id $VPC_ID --query GroupId --output text)
 aws ec2 authorize-security-group-ingress --group-id $ALB_SG --protocol tcp --port 80 --cidr 0.0.0.0/0
 
 # Task SG: HTTP only from the ALB SG (SG-to-SG trust)
 export TASK_SG=$(aws ec2 create-security-group --group-name farm-task-sg \
-  --description "Menniboe farm tasks" --vpc-id $VPC_ID --query GroupId --output text)
+  --description "the farm tasks" --vpc-id $VPC_ID --query GroupId --output text)
 aws ec2 authorize-security-group-ingress --group-id $TASK_SG --protocol tcp --port 80 --source-group $ALB_SG
 ```
 
@@ -304,10 +304,10 @@ aws sns delete-topic --topic-arn $TOPIC_ARN && echo "SNS topic DELETED"
 **T9: ECR and logs**
 ```bash
 aws events describe-rule --name farm-task-stopped 2>&1 | grep -o 'ResourceNotFoundException' || echo "rule still exists"
-aws ecr delete-repository --repository-name menniboe-farm --force \
+aws ecr delete-repository --repository-name farm --force \
   --query 'repository.repositoryName' --output text && echo "ECR repo DELETED"
 aws logs describe-log-groups --log-group-name-prefix /ecs --query 'logGroups[].logGroupName' --output table
-aws logs delete-log-group --log-group-name /ecs/menniboe-farm && echo "Log group DELETED"
+aws logs delete-log-group --log-group-name /ecs/farm && echo "Log group DELETED"
 # optional: other labs' log groups
 aws logs put-retention-policy --log-group-name /ecs/sonarqube-task --retention-in-days 7
 ```
@@ -344,7 +344,7 @@ done
 echo "--- ECS clusters (ACTIVE)";  aws ecs describe-clusters --clusters DemoCluster --query 'clusters[?status==`ACTIVE`].clusterName' --output text
 echo "--- Load balancers";        aws elbv2 describe-load-balancers --query "LoadBalancers[?contains(LoadBalancerName,'farm')].LoadBalancerName" --output text
 echo "--- Target groups";         aws elbv2 describe-target-groups --query "TargetGroups[?contains(TargetGroupName,'farm')].TargetGroupName" --output text
-echo "--- Running instances";     aws ec2 describe-instances --filters Name=tag:Project,Values=menniboe-farm-lab Name=instance-state-name,Values=pending,running,stopped --query 'Reservations[].Instances[].InstanceId' --output text
+echo "--- Running instances";     aws ec2 describe-instances --filters Name=tag:Project,Values=farm-lab Name=instance-state-name,Values=pending,running,stopped --query 'Reservations[].Instances[].InstanceId' --output text
 echo "--- ASGs";                  aws autoscaling describe-auto-scaling-groups --query "AutoScalingGroups[?contains(AutoScalingGroupName,'farm')].AutoScalingGroupName" --output text
 echo "--- Security groups";       aws ec2 describe-security-groups --query "SecurityGroups[?starts_with(GroupName,'farm')].GroupName" --output text
 echo "--- ECR repos";             aws ecr describe-repositories --query "repositories[?contains(repositoryName,'farm')].repositoryName" --output text
@@ -355,10 +355,10 @@ echo "--- IAM roles";             aws iam list-roles --query "Roles[?contains(Ro
 
 **T13: Local Docker cleanup**
 ```bash
-docker ps -a --filter ancestor=menniboe-farm --format 'table {{.ID}}\t{{.Image}}\t{{.Status}}'
-docker images --format 'table {{.Repository}}\t{{.Tag}}\t{{.Size}}' | grep -E 'menniboe-farm|nginx'
-docker images --format '{{.Repository}}:{{.Tag}}' | grep -E 'menniboe-farm|^nginx:' | xargs docker rmi -f
+docker ps -a --filter ancestor=farm --format 'table {{.ID}}\t{{.Image}}\t{{.Status}}'
+docker images --format 'table {{.Repository}}\t{{.Tag}}\t{{.Size}}' | grep -E 'farm|nginx'
+docker images --format '{{.Repository}}:{{.Tag}}' | grep -E 'farm|^nginx:' | xargs docker rmi -f
 docker logout $ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com
 docker image prune -f
-docker images --format 'table {{.Repository}}\t{{.Tag}}' | grep -E 'menniboe-farm|nginx' || echo "No lab images left"
+docker images --format 'table {{.Repository}}\t{{.Tag}}' | grep -E 'farm|nginx' || echo "No lab images left"
 ```

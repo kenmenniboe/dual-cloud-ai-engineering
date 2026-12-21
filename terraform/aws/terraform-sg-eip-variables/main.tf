@@ -1,5 +1,5 @@
 resource "aws_security_group" "web" {
-  name        = "menniboe-web-sg"
+  name        = "farm-web-sg"
   description = "Allow SSH access and HTTP inbound and outbound traffic"
 
   tags = {
@@ -46,7 +46,7 @@ resource "aws_instance" "web_instance" {
   user_data = <<-EOF
     #!/bin/bash
     dnf install -y httpd
-    echo "<h1>Menniboe Farm orders - built with Terraform</h1>" > /var/www/html/index.html
+    echo "<h1>The farm orders - built with Terraform</h1>" > /var/www/html/index.html
     systemctl enable --now httpd
   EOF
 

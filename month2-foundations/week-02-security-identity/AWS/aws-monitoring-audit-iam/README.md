@@ -1,6 +1,6 @@
 # AWS Monitoring, Audit, IAM Advanced and Organizations
 
-AWS SAA-C03 Sections 24–25: CloudWatch, EventBridge, CloudTrail, AWS Config, Organizations and SCPs, IAM conditions, policy evaluation, permission boundaries, IAM Identity Center, Directory Service and Control Tower, with four console labs built around the Menniboe Farm order system.
+AWS SAA-C03 Sections 24–25: CloudWatch, EventBridge, CloudTrail, AWS Config, Organizations and SCPs, IAM conditions, policy evaluation, permission boundaries, IAM Identity Center, Directory Service and Control Tower, with four console labs built around the farm order system.
 
 ![Day 3 big picture](images/diagrams/00-day3-big-picture.svg)
 

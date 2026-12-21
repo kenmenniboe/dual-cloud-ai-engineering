@@ -14,20 +14,20 @@ All commands run in **AWS CloudShell, us-east-1**. Replace `<ACCOUNT_ID>`, `<ALB
 ```bash
 # Create the customer managed key
 KEY_ID=$(aws kms create-key \
-  --description "Day 4 lab - encrypt Menniboe order objects in S3" \
+  --description "Day 4 lab - encrypt the farm order objects in S3" \
   --tags TagKey=Project,TagValue=saa-day4 \
   --query KeyMetadata.KeyId --output text); echo $KEY_ID
-aws kms create-alias --alias-name alias/menniboe-orders-key --target-key-id $KEY_ID
+aws kms create-alias --alias-name alias/farm-orders-key --target-key-id $KEY_ID
 aws kms enable-key-rotation --key-id $KEY_ID --rotation-period-in-days 365
 aws kms get-key-rotation-status --key-id $KEY_ID
 
 # Bucket with SSE-KMS default encryption + Bucket Key
-BUCKET=menniboe-day4-orders-<suffix>
+BUCKET=farm-day4-orders-<suffix>
 aws s3api create-bucket --bucket $BUCKET
 aws s3api put-public-access-block --bucket $BUCKET \
   --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
 aws s3api put-bucket-encryption --bucket $BUCKET --server-side-encryption-configuration \
-  '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"aws:kms","KMSMasterKeyID":"alias/menniboe-orders-key"},"BucketKeyEnabled":true}]}'
+  '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"aws:kms","KMSMasterKeyID":"alias/farm-orders-key"},"BucketKeyEnabled":true}]}'
 aws s3api put-bucket-tagging --bucket $BUCKET --tagging 'TagSet=[{Key=Project,Value=saa-day4}]'
 
 # Upload and check the object's encryption
@@ -47,15 +47,15 @@ aws cloudtrail lookup-events \
 ### Role with S3 read and no KMS
 
 ```bash
-aws iam create-role --role-name menniboe-s3-readonly-no-kms \
+aws iam create-role --role-name farm-s3-readonly-no-kms \
   --description "Day 4 lab - S3 read only, no KMS permissions" \
   --assume-role-policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"AWS":"arn:aws:iam::<ACCOUNT_ID>:root"},"Action":"sts:AssumeRole"}]}' \
   --tags Key=Project,Value=saa-day4
-aws iam attach-role-policy --role-name menniboe-s3-readonly-no-kms \
+aws iam attach-role-policy --role-name farm-s3-readonly-no-kms \
   --policy-arn arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess
 
 # Test as the role (expect AccessDenied on kms:Decrypt before the key grant)
-CREDS=$(aws sts assume-role --role-arn arn:aws:iam::<ACCOUNT_ID>:role/menniboe-s3-readonly-no-kms \
+CREDS=$(aws sts assume-role --role-arn arn:aws:iam::<ACCOUNT_ID>:role/farm-s3-readonly-no-kms \
   --role-session-name test --query Credentials --output json)
 AWS_ACCESS_KEY_ID=$(echo $CREDS | jq -r .AccessKeyId) \
 AWS_SECRET_ACCESS_KEY=$(echo $CREDS | jq -r .SecretAccessKey) \
@@ -73,32 +73,32 @@ aws s3 cp s3://$BUCKET/orders-2026-10.csv -
 ### Create (CLI equivalent of the console steps)
 
 ```bash
-aws ssm put-parameter --name /menniboe/dev/db-url --type String \
-  --value "menniboe-dev-db.example.internal:5432" \
+aws ssm put-parameter --name /farm/dev/db-url --type String \
+  --value "farm-dev-db.example.internal:5432" \
   --description "Day 4 lab - dev database endpoint" --tags Key=Project,Value=saa-day4
-aws ssm put-parameter --name /menniboe/dev/db-password --type SecureString \
-  --key-id alias/menniboe-orders-key --value '<test-password>' \
+aws ssm put-parameter --name /farm/dev/db-password --type SecureString \
+  --key-id alias/farm-orders-key --value '<test-password>' \
   --description "Day 4 lab - dev database password" --tags Key=Project,Value=saa-day4
 
-aws secretsmanager create-secret --name menniboe/dev/db-credentials \
-  --description "Day 4 lab - dev DB credentials" --kms-key-id alias/menniboe-orders-key \
-  --secret-string '{"username":"menniboe_app","password":"<test-password>","engine":"postgres","host":"menniboe-dev-db.example.internal","port":"5432"}' \
+aws secretsmanager create-secret --name farm/dev/db-credentials \
+  --description "Day 4 lab - dev DB credentials" --kms-key-id alias/farm-orders-key \
+  --secret-string '{"username":"farm_app","password":"<test-password>","engine":"postgres","host":"farm-dev-db.example.internal","port":"5432"}' \
   --tags Key=Project,Value=saa-day4
 ```
 
 ### Read (used in the lab)
 
 ```bash
-aws ssm get-parameter --name /menniboe/dev/db-url
-aws ssm get-parameter --name /menniboe/dev/db-password
-aws ssm get-parameter --name /menniboe/dev/db-password --with-decryption
-aws ssm get-parameters-by-path --path /menniboe/dev --with-decryption \
+aws ssm get-parameter --name /farm/dev/db-url
+aws ssm get-parameter --name /farm/dev/db-password
+aws ssm get-parameter --name /farm/dev/db-password --with-decryption
+aws ssm get-parameters-by-path --path /farm/dev --with-decryption \
   --query "Parameters[].{Name:Name,Type:Type,Value:Value}" --output table
 aws ssm describe-parameters \
-  --parameter-filters "Key=Name,Values=/menniboe/dev/db-password" \
+  --parameter-filters "Key=Name,Values=/farm/dev/db-password" \
   --query "Parameters[].{Name:Name,Type:Type,Tier:Tier,KeyId:KeyId}" --output table
 
-aws secretsmanager get-secret-value --secret-id menniboe/dev/db-credentials
+aws secretsmanager get-secret-value --secret-id farm/dev/db-credentials
 ```
 
 ---
@@ -110,7 +110,7 @@ aws secretsmanager get-secret-value --secret-id menniboe/dev/db-credentials
 ```bash
 #!/bin/bash
 dnf install -y httpd
-echo "<h1>Menniboe Farm shop</h1><p>Served by $(hostname -f)</p>" > /var/www/html/index.html
+echo "<h1>The farm shop</h1><p>Served by $(hostname -f)</p>" > /var/www/html/index.html
 systemctl enable --now httpd
 ```
 
@@ -133,7 +133,7 @@ curl -s -o /dev/null -w '%{http_code}\n' $ALB
 
 ```bash
 aws wafv2 list-web-acls --scope REGIONAL --region us-east-1 --query "WebACLs[].Name"
-aws wafv2 get-sampled-requests --web-acl-arn <WEB_ACL_ARN> --rule-metric-name menniboe-rate-limit \
+aws wafv2 get-sampled-requests --web-acl-arn <WEB_ACL_ARN> --rule-metric-name farm-rate-limit \
   --scope REGIONAL --max-items 50 \
   --time-window StartTime=$(date -u -d '-3 hours' +%s),EndTime=$(date -u +%s) \
   --query "SampledRequests[].[Request.ClientIP,Action]" --output table
@@ -148,14 +148,14 @@ Run in this order.
 ### 1. WAF Web ACL
 
 ```bash
-ALB_ARN=$(aws elbv2 describe-load-balancers --names menniboe-web-alb \
+ALB_ARN=$(aws elbv2 describe-load-balancers --names farm-web-alb \
   --query "LoadBalancers[0].LoadBalancerArn" --output text); echo $ALB_ARN
 aws wafv2 disassociate-web-acl --resource-arn $ALB_ARN --region us-east-1
 ACL_ID=$(aws wafv2 list-web-acls --scope REGIONAL --region us-east-1 \
-  --query "WebACLs[?Name=='menniboe-web-acl'].Id" --output text)
+  --query "WebACLs[?Name=='farm-web-acl'].Id" --output text)
 ACL_LOCK=$(aws wafv2 list-web-acls --scope REGIONAL --region us-east-1 \
-  --query "WebACLs[?Name=='menniboe-web-acl'].LockToken" --output text)
-aws wafv2 delete-web-acl --name menniboe-web-acl --scope REGIONAL \
+  --query "WebACLs[?Name=='farm-web-acl'].LockToken" --output text)
+aws wafv2 delete-web-acl --name farm-web-acl --scope REGIONAL \
   --id $ACL_ID --lock-token $ACL_LOCK --region us-east-1
 aws wafv2 list-web-acls --scope REGIONAL --region us-east-1 --query "WebACLs[].Name"
 ```
@@ -165,16 +165,16 @@ aws wafv2 list-web-acls --scope REGIONAL --region us-east-1 --query "WebACLs[].N
 ```bash
 aws elbv2 delete-load-balancer --load-balancer-arn $ALB_ARN
 aws elbv2 wait load-balancers-deleted --load-balancer-arns $ALB_ARN && echo "ALB deleted"
-aws elbv2 describe-load-balancers --query "LoadBalancers[?LoadBalancerName=='menniboe-web-alb'].LoadBalancerName"
+aws elbv2 describe-load-balancers --query "LoadBalancers[?LoadBalancerName=='farm-web-alb'].LoadBalancerName"
 ```
 
 ### 3. Target group
 
 ```bash
-TG_ARN=$(aws elbv2 describe-target-groups --names menniboe-web-tg \
+TG_ARN=$(aws elbv2 describe-target-groups --names farm-web-tg \
   --query "TargetGroups[0].TargetGroupArn" --output text)
 aws elbv2 delete-target-group --target-group-arn $TG_ARN
-aws elbv2 describe-target-groups --query "TargetGroups[?TargetGroupName=='menniboe-web-tg'].TargetGroupName"
+aws elbv2 describe-target-groups --query "TargetGroups[?TargetGroupName=='farm-web-tg'].TargetGroupName"
 ```
 
 ### 4. EC2 instance
@@ -192,40 +192,40 @@ aws ec2 describe-volumes --filters Name=tag:Project,Values=saa-day4 --query "Vol
 aws ec2 delete-security-group --group-id <WEB_SG_ID>
 aws ec2 delete-security-group --group-id <ALB_SG_ID>
 aws ec2 describe-security-groups \
-  --filters Name=group-name,Values=menniboe-web-sg,menniboe-alb-sg \
+  --filters Name=group-name,Values=farm-web-sg,farm-alb-sg \
   --query "SecurityGroups[].GroupName"
 ```
 
 ### 6. Secrets Manager secret
 
 ```bash
-aws secretsmanager delete-secret --secret-id menniboe/dev/db-credentials --force-delete-without-recovery
+aws secretsmanager delete-secret --secret-id farm/dev/db-credentials --force-delete-without-recovery
 aws secretsmanager list-secrets --include-planned-deletion \
-  --query "SecretList[?Name=='menniboe/dev/db-credentials'].Name"
+  --query "SecretList[?Name=='farm/dev/db-credentials'].Name"
 ```
 
 ### 7. Parameter Store
 
 ```bash
-aws ssm delete-parameters --names /menniboe/dev/db-url /menniboe/dev/db-password
-aws ssm get-parameters-by-path --path /menniboe/dev --query "Parameters[].Name"
+aws ssm delete-parameters --names /farm/dev/db-url /farm/dev/db-password
+aws ssm get-parameters-by-path --path /farm/dev --query "Parameters[].Name"
 ```
 
 ### 8. S3 bucket
 
 ```bash
-aws s3 rm s3://menniboe-day4-orders-<suffix> --recursive
-aws s3 rb s3://menniboe-day4-orders-<suffix>
-aws s3 ls | grep menniboe-day4
+aws s3 rm s3://farm-day4-orders-<suffix> --recursive
+aws s3 rb s3://farm-day4-orders-<suffix>
+aws s3 ls | grep farm-day4
 ```
 
 ### 9. IAM role
 
 ```bash
-aws iam detach-role-policy --role-name menniboe-s3-readonly-no-kms \
+aws iam detach-role-policy --role-name farm-s3-readonly-no-kms \
   --policy-arn arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess
-aws iam delete-role --role-name menniboe-s3-readonly-no-kms
-aws iam get-role --role-name menniboe-s3-readonly-no-kms 2>&1 | grep -o NoSuchEntity
+aws iam delete-role --role-name farm-s3-readonly-no-kms
+aws iam get-role --role-name farm-s3-readonly-no-kms 2>&1 | grep -o NoSuchEntity
 ```
 
 ### 10. KMS key (last)

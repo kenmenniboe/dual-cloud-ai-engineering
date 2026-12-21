@@ -137,7 +137,7 @@ First-time Claude invocation on this account triggers a one-time form:
 
 | Field | Value used |
 |---|---|
-| Company name | Menniboe Farm |
+| Company name | the farm |
 | Company website URL | (a working personal/portfolio URL) |
 | Industry | Education |
 | Intended users | Internal users (employees, staff, team members) |

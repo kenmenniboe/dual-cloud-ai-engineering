@@ -64,13 +64,13 @@ magick input.avif output.jpg
 
 ```bash
 # Verify the page renders locally before uploading anything
-cd ~/Desktop/menniboe-cdn-lab
+cd ~/Desktop/farm-cdn-lab
 open index.html
 ```
 
 ```bash
 # Confirm every referenced image actually exists
-cd ~/Desktop/menniboe-cdn-lab
+cd ~/Desktop/farm-cdn-lab
 for f in $(grep -o 'images/[^"]*' index.html); do
   [ -f "$f" ] && echo "OK   $f" || echo "MISS $f"
 done
@@ -87,7 +87,7 @@ aws s3 mb s3://<BUCKET> --region us-east-1
 
 ```bash
 # Upload the site — sync preserves the images/ folder structure
-cd ~/Desktop/menniboe-cdn-lab
+cd ~/Desktop/farm-cdn-lab
 aws s3 sync . s3://<BUCKET>/
 ```
 
@@ -228,7 +228,7 @@ done
 Needed because geo restriction is no longer in the console Security tab on the Free plan.
 
 ```bash
-cd ~/Desktop/menniboe-cdn-lab
+cd ~/Desktop/farm-cdn-lab
 
 # Export the current config and read the ETag + Restrictions
 aws cloudfront get-distribution-config --id <DISTRIBUTION_ID> > dist-config.json

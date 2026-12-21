@@ -1,6 +1,6 @@
 # AWS Security and Encryption
 
-AWS Solutions Architect Associate (SAA-C03), Section 26. KMS, SSE-KMS with S3 Bucket Keys, Parameter Store, Secrets Manager, ACM, CloudHSM, WAF, Shield, Firewall Manager, GuardDuty, Inspector and Macie, with three console-first labs on the Menniboe Farm co-op theme.
+AWS Solutions Architect Associate (SAA-C03), Section 26. KMS, SSE-KMS with S3 Bucket Keys, Parameter Store, Secrets Manager, ACM, CloudHSM, WAF, Shield, Firewall Manager, GuardDuty, Inspector and Macie, with three console-first labs on the farm co-op theme.
 
 ![Lab 3 overview](images/diagrams/lab3-waf-alb.svg)
 
@@ -17,8 +17,8 @@ AWS Solutions Architect Associate (SAA-C03), Section 26. KMS, SSE-KMS with S3 Bu
 
 | Lab | Result |
 |---|---|
-| **1: KMS + S3** | Object encrypted with `menniboe-orders-key` and a Bucket Key. CloudTrail `GenerateDataKey` was invoked by `fas.s3.amazonaws.com` with the **bucket** ARN as encryption context. A role with S3 read only got **AccessDenied on `kms:Decrypt`**; after adding it as a key user, the download worked. |
-| **2: Parameter Store vs Secrets Manager** | SecureString returned `AQICAH…` ciphertext without `--with-decryption`; one `GetParametersByPath` call returned the whole `/menniboe/dev` tree; `KeyId = alias/menniboe-orders-key`. Secrets Manager returned decrypted JSON with `AWSCURRENT` and a random ARN suffix. |
+| **1: KMS + S3** | Object encrypted with `farm-orders-key` and a Bucket Key. CloudTrail `GenerateDataKey` was invoked by `fas.s3.amazonaws.com` with the **bucket** ARN as encryption context. A role with S3 read only got **AccessDenied on `kms:Decrypt`**; after adding it as a key user, the download worked. |
+| **2: Parameter Store vs Secrets Manager** | SecureString returned `AQICAH…` ciphertext without `--with-decryption`; one `GetParametersByPath` call returned the whole `/farm/dev` tree; `KeyId = alias/farm-orders-key`. Secrets Manager returned decrypted JSON with `AWSCURRENT` and a random ARN suffix. |
 | **3: WAF on an ALB** | Direct access to the instance timed out (SG source = ALB SG). Flood from one IP: **50 × 200, then 70 × 403**. A different IP loaded the page at the same moment. The block lifted on its own once the rate dropped. WAF sampled requests showed **71** BLOCK rows for the flooding IP. |
 | **Teardown** | 11 steps in reverse order; the tag sweep found only the KMS key, pending deletion (7-day window). |
 

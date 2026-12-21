@@ -187,7 +187,7 @@ variable "instance_type" {
 | Where | Example | Who sees it |
 |---|---|---|
 | Second label | `resource "aws_security_group" "web"` | Terraform only (used in references) |
-| `name =` argument | `"menniboe-web-sg"` | AWS (the real resource name) |
+| `name =` argument | `"farm-web-sg"` | AWS (the real resource name) |
 | `tags = { Name = ... }` | `"farm-web-sg"` | The console's Name column |
 
 ---
@@ -239,7 +239,7 @@ terraform init
 
 ```hcl
 resource "aws_security_group" "web" {
-  name        = "menniboe-web-sg"
+  name        = "farm-web-sg"
   description = "Allow SSH access and HTTP inbound and outbound traffic"
 
   tags = {
@@ -283,7 +283,7 @@ resource "aws_vpc_security_group_ingress_rule" "http" {
 
 > [!WARNING]
 > **Errors hit:**
-> - `security_group_id = "menniboe-web-sg"`: a **name**, not an ID. AWS rejects it at apply.
+> - `security_group_id = "farm-web-sg"`: a **name**, not an ID. AWS rejects it at apply.
 > - `security_group_id = "aws_security_group.web.id"`: quoted, so it's sent as literal text. Remove the quotes.
 > - Port 443 is HTTPS, but this server serves HTTP on 80.
 
@@ -360,7 +360,7 @@ resource "aws_instance" "web_instance" {
   user_data = <<-EOF
     #!/bin/bash
     dnf install -y httpd
-    echo "<h1>Menniboe Farm orders - built with Terraform</h1>" > /var/www/html/index.html
+    echo "<h1>The farm orders - built with Terraform</h1>" > /var/www/html/index.html
     systemctl enable --now httpd
   EOF
 
@@ -490,7 +490,7 @@ Observed order: **rules + EIP (parallel) → instance (40s) → security group**
 
 ```hcl
 resource "aws_security_group" "web" {
-  name        = "menniboe-web-sg"
+  name        = "farm-web-sg"
   description = "Allow SSH access and HTTP inbound and outbound traffic"
 
   tags = {
@@ -537,7 +537,7 @@ resource "aws_instance" "web_instance" {
   user_data = <<-EOF
     #!/bin/bash
     dnf install -y httpd
-    echo "<h1>Menniboe Farm orders - built with Terraform</h1>" > /var/www/html/index.html
+    echo "<h1>The farm orders - built with Terraform</h1>" > /var/www/html/index.html
     systemctl enable --now httpd
   EOF
 
@@ -592,11 +592,11 @@ Use these to rebuild the same thing by hand, or to verify each Terraform step.
 
 | Terraform resource | Console path | Key selections |
 |---|---|---|
-| `aws_security_group.web` | EC2 → Security Groups → **Create security group** | Name `menniboe-web-sg`, description as above, VPC = default, tag `Name = farm-web-sg` |
+| `aws_security_group.web` | EC2 → Security Groups → **Create security group** | Name `farm-web-sg`, description as above, VPC = default, tag `Name = farm-web-sg` |
 | `ingress_rule.http` | Same wizard → **Inbound rules → Add rule** | Type HTTP, TCP, 80, Source `0.0.0.0/0` |
 | `ingress_rule.ssh` | Inbound rules → Add rule | Type SSH, TCP, 22, Source **My IP** |
 | `egress_rule.all_out` | Outbound rules | All traffic, `0.0.0.0/0` (the console adds this by default, but Terraform doesn't) |
-| `aws_instance.web_instance` | EC2 → **Launch instance** | Name `farm-web-server`, AMI Amazon Linux 2023, type `t3.micro`, key pair: proceed without (not needed), Network: default VPC, auto-assign public IP **Enable**, Firewall: **Select existing** → `menniboe-web-sg`, Storage: 8 GiB gp3 default, Advanced → **User data**: the script above |
+| `aws_instance.web_instance` | EC2 → **Launch instance** | Name `farm-web-server`, AMI Amazon Linux 2023, type `t3.micro`, key pair: proceed without (not needed), Network: default VPC, auto-assign public IP **Enable**, Firewall: **Select existing** → `farm-web-sg`, Storage: 8 GiB gp3 default, Advanced → **User data**: the script above |
 | `aws_eip.web_instance` | EC2 → **Elastic IPs → Allocate Elastic IP address** (Amazon's pool, `us-east-1`), then **Actions → Associate** → Instance `farm-web-server` | Tag `Name = farm-web-eip` |
 | Teardown | Disassociate + **Release** EIP → **Terminate** instance → delete security group | Release the EIP first, otherwise it keeps billing |
 
@@ -628,7 +628,7 @@ Use these to rebuild the same thing by hand, or to verify each Terraform step.
 |---|---|---|---|
 | 1 | `Invalid resource type` | Wrote `resource "aws"` | Use full type `aws_security_group` |
 | 2 | Docs example used `list` keyword | Opened a **List Resource** page | Choose the entry under **Resources** |
-| 3 | Rule would fail at apply | `security_group_id = "menniboe-web-sg"` (a name, as text) | `aws_security_group.web.id` without quotes |
+| 3 | Rule would fail at apply | `security_group_id = "farm-web-sg"` (a name, as text) | `aws_security_group.web.id` without quotes |
 | 4 | Plan showed the reference as literal text | Quotes around the reference | Remove the quotes |
 | 5 | Wrong arguments in SSH rule | `name`, `ip_protocol = "ssh"`, duplicate `ip_protocol` | Use `tags`, `"tcp"` and `cidr_ipv4` |
 | 6 | `AccessDeniedException ssm:GetParameter` | Least-privilege lab user has no SSM access | `aws ec2 describe-images` |

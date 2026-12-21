@@ -96,7 +96,7 @@ Both numbers are business decisions, usually written into an SLA (Service Level 
 > [!TIP]
 > Method for any RPO/RTO question: work out the current RPO and RTO, compare each to the target, and fix only the number that fails. Example: 6-hour snapshots against a 1-hour RPO fail on RPO, so add continuous replication; a warm standby would fix RTO, which may already pass.
 
-**Menniboe Farm example:** the farm's order database takes nightly snapshots, so its RPO is 24 hours. If losing a day of goat and tilapia orders is unacceptable but two hours of downtime is fine, the farm needs replication (tighter RPO) but not a running standby, so pilot light rather than multi-site.
+**The farm example:** the farm's order database takes nightly snapshots, so its RPO is 24 hours. If losing a day of goat and tilapia orders is unacceptable but two hours of downtime is fine, the farm needs replication (tighter RPO) but not a running standby, so pilot light rather than multi-site.
 
 ---
 
@@ -140,7 +140,7 @@ The four standard DR strategies differ in one thing: **how much is already runni
 | "Continuous replication of on-premises servers", "failback", "CloudEndure" | Elastic Disaster Recovery |
 | "Region failure, Aurora, RPO about 1 second" | Aurora Global Database |
 
-**Menniboe Farm example:** the shop runs in us-east-1 with product photos in S3 (CRR to us-west-2) and an Aurora orders database with a Global Database secondary in us-west-2, which is pilot light. Adding a small Auto Scaling group in us-west-2 behind Route 53 failover upgrades it to warm standby for harvest-season sales.
+**The farm example:** the shop runs in us-east-1 with product photos in S3 (CRR to us-west-2) and an Aurora orders database with a Global Database secondary in us-west-2, which is pilot light. Adding a small Auto Scaling group in us-west-2 behind Route 53 failover upgrades it to warm standby for harvest-season sales.
 
 ---
 
@@ -177,7 +177,7 @@ A **homogeneous** migration (same engine, such as MySQL to Aurora MySQL) needs o
 > [!WARNING]
 > A native SQL Server `.bak` backup can only restore into SQL Server. It cannot become a PostgreSQL database, and it captures nothing written after the backup.
 
-**Menniboe Farm example:** the old SQL Server inventory system (feed, latex yield, vegetable stock) moves to Aurora PostgreSQL. SCT converts the schema, then DMS runs full load plus CDC so workers keep logging harvests until cutover.
+**The farm example:** the old SQL Server inventory system (feed, latex yield, vegetable stock) moves to Aurora PostgreSQL. SCT converts the schema, then DMS runs full load plus CDC so workers keep logging harvests until cutover.
 
 ---
 
@@ -217,7 +217,7 @@ Every application in a migration takes one of the **7 Rs**:
 | "Keep using vCenter / vSphere" | VMware Cloud on AWS |
 | One-way move vs ongoing protection with failback | MGN vs DRS (same replication engine, different purpose) |
 
-**Menniboe Farm example:** three VMware VMs (website, point of sale, accounting) and a physical tank-monitoring server. The Agentless Collector inventories the VMs, a Discovery Agent maps the monitoring server's link to the POS, and MGN rehosts all four in one wave. Accounting is repurchased as SaaS.
+**The farm example:** three VMware VMs (website, point of sale, accounting) and a physical tank-monitoring server. The Agentless Collector inventories the VMs, a Discovery Agent maps the monitoring server's link to the POS, and MGN rehosts all four in one wave. Accounting is repurchased as SaaS.
 
 ---
 
@@ -251,7 +251,7 @@ A **backup plan** is the policy: frequency (every 12 hours, daily, weekly, month
 > [!NOTE]
 > S3 Object Lock protects objects in a bucket; Backup Vault Lock protects recovery points in a vault. Both have governance and compliance modes with the same meaning.
 
-**Menniboe Farm example:** resources tagged `backup=daily` are backed up nightly (shop EC2, Aurora orders database, EFS breeding records), kept 35 days, copied to a us-west-2 vault, with Vault Lock in compliance mode against ransomware.
+**The farm example:** resources tagged `backup=daily` are backed up nightly (shop EC2, Aurora orders database, EFS breeding records), kept 35 days, copied to a us-west-2 vault, with Vault Lock in compliance mode against ransomware.
 
 ---
 
@@ -291,7 +291,7 @@ days = (TB x 8,000,000) / Mbps / 86,400
 > [!TIP]
 > A VPN adds encryption, not bandwidth. S3 Transfer Acceleration speeds long-distance uploads through edge locations but is still capped by your uplink.
 
-**Menniboe Farm example:** 30 TB of drone footage of the rubber trees over a 50 Mbps link would take about 56 days, so the bulk ships physically and DataSync syncs each night's new footage over the VPN.
+**The farm example:** 30 TB of drone footage of the rubber trees over a 50 Mbps link would take about 56 days, so the bulk ships physically and DataSync syncs each night's new footage over the VPN.
 
 ---
 
@@ -323,7 +323,7 @@ With **SQS to Lambda**, Lambda polls in batches; a message that keeps failing re
 | "React to an API call" | EventBridge + CloudTrail |
 | "Preserve order" | SQS FIFO |
 
-**Menniboe Farm example:** one order publishes to an `orders` SNS topic; billing, delivery and inventory each have their own queue and Lambda, and a malformed order moves to the DLQ after five tries.
+**The farm example:** one order publishes to an `orders` SNS topic; billing, delivery and inventory each have their own queue and Lambda, and a malformed order moves to the DLQ after five tries.
 
 ---
 
@@ -351,7 +351,7 @@ Caching keeps a copy of an answer at some layer so the request never travels fur
 | "SQL query results or sessions" | ElastiCache |
 | "Users see old content after deploy" | Invalidation, shorter TTL or versioned file names |
 
-**Menniboe Farm example:** livestock photos are cached at CloudFront for a day, the daily tilapia price API for 5 minutes in API Gateway, carts in ElastiCache, and the catalog in DynamoDB behind DAX.
+**The farm example:** livestock photos are cached at CloudFront for a day, the daily tilapia price API for 5 minutes in API Gateway, carts in ElastiCache, and the catalog in DynamoDB behind DAX.
 
 ---
 
@@ -381,7 +381,7 @@ Behind an **ALB**, the instance's security group sees the ALB's IP; the NACL on 
 > [!WARNING]
 > NACLs work at layers 3 and 4 (IPs and ports). They cannot inspect HTTP content, so they cannot stop SQL injection. That takes WAF at layer 7.
 
-**Menniboe Farm example:** a bot hammers checkout during the vegetable-box sale; the shop is behind CloudFront, so the fix is a WAF web ACL on the distribution with an IP set block and a rate-based rule.
+**The farm example:** a bot hammers checkout during the vegetable-box sale; the shop is behind CloudFront, so the fix is a WAF web ACL on the distribution with an IP set block and a rate-based rule.
 
 ---
 
@@ -418,7 +418,7 @@ For **storage**, EBS io2 Block Express reaches 256,000 IOPS; **instance store** 
 > [!NOTE]
 > FSx for Windows File Server is SMB file sharing for Windows applications, not an HPC file system.
 
-**Menniboe Farm example:** a 20-year rubber tree growth simulation runs on 32 Spot nodes with EFA in a cluster placement group, reading climate data from S3 through FSx for Lustre, then the cluster is deleted.
+**The farm example:** a 20-year rubber tree growth simulation runs on 32 Spot nodes with EFA in a cluster placement group, reading climate data from S3 through FSx for Lustre, then the cluster is deleted.
 
 ---
 
@@ -444,7 +444,7 @@ With **Elastic IP plus monitoring plus Lambda**, a CloudWatch alarm or EventBrid
 | "Keep EBS data across AZs" | Lifecycle hooks + snapshots |
 | "Recover from hardware failure, keep IP and ID" | EC2 auto recovery |
 
-**Menniboe Farm example:** the single-license tank-monitoring app runs in an ASG of one across two AZs; user data claims the farm's Elastic IP, and lifecycle hooks carry the readings volume across AZs.
+**The farm example:** the single-license tank-monitoring app runs in an ASG of one across two AZs; user data claims the farm's Elastic IP, and lifecycle hooks carry the readings volume across AZs.
 
 ---
 
@@ -474,7 +474,7 @@ Templates have `Parameters`, `Mappings`, `Conditions`, `Resources` (the only req
 | "Find manual changes" | Drift detection |
 | "Keep the database when the stack is deleted" | `DeletionPolicy: Retain` or `Snapshot` |
 
-**Menniboe Farm example:** one template with an `EnvName` parameter builds dev and prod shop stacks; a StackSet rolls CloudTrail and a budget alarm into every farm account.
+**The farm example:** one template with an `EnvName` parameter builds dev and prod shop stacks; a StackSet rolls CloudTrail and a budget alarm into every farm account.
 
 ---
 
@@ -495,7 +495,7 @@ Templates have `Parameters`, `Mappings`, `Conditions`, `Resources` (the only req
 | "Multichannel campaigns, segments, journeys" | Pinpoint (exam term) |
 | Basic notifications to subscribers | SNS, not SES |
 
-**Menniboe Farm example:** each order sends an SES receipt from the farm's verified domain; a configuration set sends bounces to SNS to clean the list before the weekly fresh-fish newsletter.
+**The farm example:** each order sends an SES receipt from the farm's verified domain; a configuration set sends bounces to SNS to clean the list before the weekly fresh-fish newsletter.
 
 ---
 
@@ -524,7 +524,7 @@ Templates have `Parameters`, `Mappings`, `Conditions`, `Resources` (the only req
 > [!TIP]
 > Private-subnet nodes also need a path to patch repositories. Amazon Linux repositories live in S3, reachable through a free S3 gateway endpoint.
 
-**Menniboe Farm example:** private-subnet EC2 with no SSH; sessions logged to S3; Patch Manager patches `PatchGroup=farm-prod` on Sunday nights; the on-premises sensor server joins through a hybrid activation.
+**The farm example:** private-subnet EC2 with no SSH; sessions logged to S3; Patch Manager patches `PatchGroup=farm-prod` on Sunday nights; the on-premises sensor server joins through a hybrid activation.
 
 ---
 
@@ -552,7 +552,7 @@ Templates have `Parameters`, `Mappings`, `Conditions`, `Resources` (the only req
 | "Alert when spend exceeds $X" | AWS Budgets |
 | "Cost by team or project" | Cost allocation tags |
 
-**Menniboe Farm example:** resources tagged `project=shop` or `project=sensors`; a looping Lambda on the sensor feed triggers an anomaly alert overnight that names Lambda in us-east-1.
+**The farm example:** resources tagged `project=shop` or `project=sensors`; a looping Lambda on the sensor feed triggers an anomaly alert overnight that names Lambda in us-east-1.
 
 ---
 
@@ -578,7 +578,7 @@ Templates have `Parameters`, `Mappings`, `Conditions`, `Resources` (the only req
 | "AWS on-premises, low latency, data stays local" | Outposts |
 | "Stop dev EC2/RDS outside business hours" | Instance Scheduler on AWS |
 
-**Menniboe Farm example:** nightly Batch jobs on Spot process sensor data (40 minutes, too long for Lambda); AppFlow pulls CRM records hourly; the storefront is hosted on Amplify; Instance Scheduler stops dev every evening.
+**The farm example:** nightly Batch jobs on Spot process sensor data (40 minutes, too long for Lambda); AppFlow pulls CRM records hourly; the storefront is hosted on Amplify; Instance Scheduler stops dev every evening.
 
 ---
 
@@ -609,7 +609,7 @@ The **Well-Architected Tool** is a free console questionnaire per workload that 
 | "Least privilege" | Security pillar |
 | "Reduce idle resources or environmental impact" | Cost or Sustainability |
 
-**Menniboe Farm example:** a WA Tool review flags single-AZ Aurora (Reliability) and dev running 24/7 (Cost); Trusted Advisor's free checks catch an open S3 bucket and a security group open on port 22.
+**The farm example:** a WA Tool review flags single-AZ Aurora (Reliability) and dev running 24/7 (Cost); Trusted Advisor's free checks catch an open S3 bucket and a security group open on port 22.
 
 ---
 
@@ -639,7 +639,7 @@ Most long exam scenarios are the reference three-tier architecture with one requ
 > [!TIP]
 > "Most operationally efficient" usually means managed or serverless. "Least cost" usually means a simpler DR strategy, Spot, S3 lifecycle or scheduling. Shield Advanced is DDoS protection, not SQL injection protection.
 
-**Menniboe Farm example:** Route 53, CloudFront plus WAF, ALB, EC2 Auto Scaling across two AZs, ElastiCache for carts, Aurora Multi-AZ with a Global Database secondary, S3 for photos, AWS Backup with Vault Lock, deployed by CloudFormation and patched by Systems Manager.
+**The farm example:** Route 53, CloudFront plus WAF, ALB, EC2 Auto Scaling across two AZs, ElastiCache for carts, Aurora Multi-AZ with a Global Database secondary, S3 for photos, AWS Backup with Vault Lock, deployed by CloudFormation and patched by Systems Manager.
 
 ---
 

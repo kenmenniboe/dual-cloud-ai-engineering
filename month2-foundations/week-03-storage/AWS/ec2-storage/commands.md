@@ -28,7 +28,7 @@ Only writes the index page — httpd is already baked into the AMI, so no reinst
 
 ```bash
 #!/bin/bash
-echo "Hello from Menniboe Farm" > /var/www/html/index.html
+echo "Hello from the farm" > /var/www/html/index.html
 ```
 
 ## Stage 6 — EFS Verification: Instance A (AZ-A)

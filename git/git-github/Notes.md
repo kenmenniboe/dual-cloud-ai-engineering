@@ -110,7 +110,7 @@ git status → clean ✓
 
 git remote -v → origin pointed to HoussemDellai's repo
     ↓ created new repo on GitHub
-git remote set-url origin https://github.com/kenmenniboe/azure-networking-fundamentals.git
+git remote set-url origin https://github.com/<your-username>/azure-networking-fundamentals.git
 git remote -v → origin updated ✓
 
 git push origin main → rejected (missing workflow PAT scope)

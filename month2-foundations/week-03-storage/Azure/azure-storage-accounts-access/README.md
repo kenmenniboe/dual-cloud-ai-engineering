@@ -1,6 +1,6 @@
 # AZ-104: Azure Storage Accounts and Access
 
-Covers the **Implement and manage storage** part of AZ-104 (storage accounts, access and protection), built hands-on in the Azure portal with the Menniboe Farm theme.
+Covers the **Implement and manage storage** part of AZ-104 (storage accounts, access and protection), built hands-on in the Azure portal with the farm theme.
 
 ![Lab overview](images/diagrams/lab-overview.svg)
 

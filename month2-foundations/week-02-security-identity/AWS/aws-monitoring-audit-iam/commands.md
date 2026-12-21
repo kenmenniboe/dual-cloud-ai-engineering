@@ -28,7 +28,7 @@ echo $ACCOUNT_ID $REGION
 ### SNS topic and email subscription (CLI equivalent)
 
 ```bash
-TOPIC_ARN=$(aws sns create-topic --name menniboe-alerts --attributes DisplayName="Menniboe Alerts" --tags Key=Project,Value=day3-lab --query TopicArn --output text)
+TOPIC_ARN=$(aws sns create-topic --name farm-alerts --attributes DisplayName="Farm Alerts" --tags Key=Project,Value=day3-lab --query TopicArn --output text)
 aws sns subscribe --topic-arn $TOPIC_ARN --protocol email --notification-endpoint you@example.com
 aws sns list-subscriptions-by-topic --topic-arn $TOPIC_ARN --query 'Subscriptions[].[Endpoint,SubscriptionArn]' --output table
 ```
@@ -36,13 +36,13 @@ aws sns list-subscriptions-by-topic --topic-arn $TOPIC_ARN --query 'Subscription
 ### Log group and metric filter (CLI equivalent)
 
 ```bash
-aws logs create-log-group --log-group-name /menniboe/orders-api --log-group-class STANDARD --tags Project=day3-lab
-aws logs put-retention-policy --log-group-name /menniboe/orders-api --retention-in-days 1
+aws logs create-log-group --log-group-name /farm/orders-api --log-group-class STANDARD --tags Project=day3-lab
+aws logs put-retention-policy --log-group-name /farm/orders-api --retention-in-days 1
 aws logs put-metric-filter \
-  --log-group-name /menniboe/orders-api \
+  --log-group-name /farm/orders-api \
   --filter-name PaymentFailuresFilter \
   --filter-pattern '"payment failed"' \
-  --metric-transformations metricName=PaymentFailures,metricNamespace=MenniboeFarm/Orders,metricValue=1,defaultValue=0,unit=Count
+  --metric-transformations metricName=PaymentFailures,metricNamespace=Farm/Orders,metricValue=1,defaultValue=0,unit=Count
 aws logs test-metric-filter --filter-pattern '"payment failed"' --log-event-messages "INFO order 1001 placed" "ERROR payment failed order 1002" "ERROR payment failed order 1003"
 ```
 
@@ -50,9 +50,9 @@ aws logs test-metric-filter --filter-pattern '"payment failed"' --log-event-mess
 
 ```bash
 aws cloudwatch put-metric-alarm \
-  --alarm-name Menniboe-PaymentFailures-High \
-  --alarm-description "3 or more payment failures in 1 minute on /menniboe/orders-api" \
-  --namespace MenniboeFarm/Orders --metric-name PaymentFailures \
+  --alarm-name Farm-PaymentFailures-High \
+  --alarm-description "3 or more payment failures in 1 minute on /farm/orders-api" \
+  --namespace Farm/Orders --metric-name PaymentFailures \
   --statistic Sum --period 60 --evaluation-periods 1 --datapoints-to-alarm 1 \
   --threshold 3 --comparison-operator GreaterThanOrEqualToThreshold \
   --treat-missing-data notBreaching \
@@ -63,7 +63,7 @@ aws cloudwatch put-metric-alarm \
 ### Send test log events (used in the lab)
 
 ```bash
-aws logs create-log-stream --log-group-name /menniboe/orders-api --log-stream-name orders-api-test
+aws logs create-log-stream --log-group-name /farm/orders-api --log-stream-name orders-api-test
 NOW=$(date +%s%3N)
 cat > events.json <<EOF
 [
@@ -74,17 +74,17 @@ cat > events.json <<EOF
 ]
 EOF
 cat events.json
-aws logs put-log-events --log-group-name /menniboe/orders-api --log-stream-name orders-api-test --log-events file://events.json
+aws logs put-log-events --log-group-name /farm/orders-api --log-stream-name orders-api-test --log-events file://events.json
 ```
 
 ### Verify
 
 ```bash
-aws cloudwatch describe-alarms --alarm-names Menniboe-PaymentFailures-High --query 'MetricAlarms[].[AlarmName,StateValue,StateReason]' --output table
-aws cloudwatch describe-alarm-history --alarm-name Menniboe-PaymentFailures-High --history-item-type StateUpdate --query 'AlarmHistoryItems[].[Timestamp,HistorySummary]' --output table
-aws cloudwatch get-metric-statistics --namespace MenniboeFarm/Orders --metric-name PaymentFailures --statistics Sum --period 60 --start-time $(date -u -d '-30 min' +%Y-%m-%dT%H:%M:%SZ) --end-time $(date -u +%Y-%m-%dT%H:%M:%SZ)
-aws logs filter-log-events --log-group-name /menniboe/orders-api --filter-pattern '"payment failed"' --query 'events[].message'
-aws cloudwatch set-alarm-state --alarm-name Menniboe-PaymentFailures-High --state-value ALARM --state-reason "manual test"
+aws cloudwatch describe-alarms --alarm-names Farm-PaymentFailures-High --query 'MetricAlarms[].[AlarmName,StateValue,StateReason]' --output table
+aws cloudwatch describe-alarm-history --alarm-name Farm-PaymentFailures-High --history-item-type StateUpdate --query 'AlarmHistoryItems[].[Timestamp,HistorySummary]' --output table
+aws cloudwatch get-metric-statistics --namespace Farm/Orders --metric-name PaymentFailures --statistics Sum --period 60 --start-time $(date -u -d '-30 min' +%Y-%m-%dT%H:%M:%SZ) --end-time $(date -u +%Y-%m-%dT%H:%M:%SZ)
+aws logs filter-log-events --log-group-name /farm/orders-api --filter-pattern '"payment failed"' --query 'events[].message'
+aws cloudwatch set-alarm-state --alarm-name Farm-PaymentFailures-High --state-value ALARM --state-reason "manual test"
 ```
 
 ## Lab 2 CloudTrail EventBridge SNS
@@ -107,10 +107,10 @@ cat > trail-bucket-policy.json <<EOF
 }
 EOF
 aws s3api put-bucket-policy --bucket $TRAIL_BUCKET --policy file://trail-bucket-policy.json
-aws cloudtrail create-trail --name menniboe-audit-trail --s3-bucket-name $TRAIL_BUCKET --is-multi-region-trail --enable-log-file-validation --tags-list Key=Project,Value=day3-lab
-aws cloudtrail put-event-selectors --trail-name menniboe-audit-trail --event-selectors '[{"ReadWriteType":"WriteOnly","IncludeManagementEvents":true}]'
-aws cloudtrail start-logging --name menniboe-audit-trail
-aws cloudtrail get-trail-status --name menniboe-audit-trail --query '[IsLogging,LatestDeliveryTime]'
+aws cloudtrail create-trail --name farm-audit-trail --s3-bucket-name $TRAIL_BUCKET --is-multi-region-trail --enable-log-file-validation --tags-list Key=Project,Value=day3-lab
+aws cloudtrail put-event-selectors --trail-name farm-audit-trail --event-selectors '[{"ReadWriteType":"WriteOnly","IncludeManagementEvents":true}]'
+aws cloudtrail start-logging --name farm-audit-trail
+aws cloudtrail get-trail-status --name farm-audit-trail --query '[IsLogging,LatestDeliveryTime]'
 ```
 
 ### EventBridge rule and SNS target (CLI equivalent)
@@ -126,7 +126,7 @@ cat > sg-ingress-pattern.json <<'EOF'
   }
 }
 EOF
-aws events put-rule --name menniboe-sg-ingress-alert --event-bus-name default --event-pattern file://sg-ingress-pattern.json --description "Email when any security group inbound rule is added or modified" --state ENABLED
+aws events put-rule --name farm-sg-ingress-alert --event-bus-name default --event-pattern file://sg-ingress-pattern.json --description "Email when any security group inbound rule is added or modified" --state ENABLED
 cat > sns-allow-events.json <<EOF
 {
   "Version": "2012-10-17",
@@ -137,7 +137,7 @@ cat > sns-allow-events.json <<EOF
 }
 EOF
 aws sns set-topic-attributes --topic-arn $TOPIC_ARN --attribute-name Policy --attribute-value file://sns-allow-events.json
-aws events put-targets --rule menniboe-sg-ingress-alert --targets Id=sns-target,Arn=$TOPIC_ARN
+aws events put-targets --rule farm-sg-ingress-alert --targets Id=sns-target,Arn=$TOPIC_ARN
 ```
 
 > [!NOTE]
@@ -147,7 +147,7 @@ aws events put-targets --rule menniboe-sg-ingress-alert --targets Id=sns-target,
 
 ```bash
 VPC_ID=$(aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query 'Vpcs[0].VpcId' --output text)
-SG_ID=$(aws ec2 create-security-group --group-name menniboe-lab-sg --description "Day 3 lab test SG - safe to delete" --vpc-id $VPC_ID --tag-specifications 'ResourceType=security-group,Tags=[{Key=Project,Value=day3-lab}]' --query GroupId --output text)
+SG_ID=$(aws ec2 create-security-group --group-name farm-lab-sg --description "Day 3 lab test SG - safe to delete" --vpc-id $VPC_ID --tag-specifications 'ResourceType=security-group,Tags=[{Key=Project,Value=day3-lab}]' --query GroupId --output text)
 echo $SG_ID
 aws ec2 authorize-security-group-ingress --group-id $SG_ID --ip-permissions 'IpProtocol=tcp,FromPort=22,ToPort=22,IpRanges=[{CidrIp=0.0.0.0/0,Description="Lab trigger - remove after test"}]'
 ```
@@ -157,7 +157,7 @@ aws ec2 authorize-security-group-ingress --group-id $SG_ID --ip-permissions 'IpP
 ```bash
 aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=AuthorizeSecurityGroupIngress --max-results 5 --query 'Events[].[EventTime,Username,EventName]' --output table
 aws cloudtrail lookup-events --lookup-attributes AttributeKey=ResourceName,AttributeValue=$SG_ID --query 'Events[].[EventTime,Username,EventName]' --output table
-aws events list-targets-by-rule --rule menniboe-sg-ingress-alert
+aws events list-targets-by-rule --rule farm-sg-ingress-alert
 ```
 
 ## Lab 3 Config restricted-ssh remediation
@@ -274,29 +274,29 @@ cat > dev-boundary.json <<'EOF'
   ]
 }
 EOF
-aws iam create-policy --policy-name menniboe-dev-boundary --policy-document file://dev-boundary.json --description "Permission boundary - caps any identity to S3 and CloudWatch read (Day 3 lab)"
+aws iam create-policy --policy-name farm-dev-boundary --policy-document file://dev-boundary.json --description "Permission boundary - caps any identity to S3 and CloudWatch read (Day 3 lab)"
 cat > account-trust.json <<EOF
 {
   "Version": "2012-10-17",
   "Statement": [{"Effect": "Allow", "Principal": {"AWS": "arn:aws:iam::$ACCOUNT_ID:root"}, "Action": "sts:AssumeRole"}]
 }
 EOF
-aws iam create-role --role-name menniboe-dev-test-role --assume-role-policy-document file://account-trust.json --permissions-boundary arn:aws:iam::$ACCOUNT_ID:policy/menniboe-dev-boundary --description "Test role - AdministratorAccess capped by menniboe-dev-boundary (Day 3 lab)"
-aws iam attach-role-policy --role-name menniboe-dev-test-role --policy-arn arn:aws:iam::aws:policy/AdministratorAccess
-aws iam get-role --role-name menniboe-dev-test-role --query 'Role.PermissionsBoundary'
+aws iam create-role --role-name farm-dev-test-role --assume-role-policy-document file://account-trust.json --permissions-boundary arn:aws:iam::$ACCOUNT_ID:policy/farm-dev-boundary --description "Test role - AdministratorAccess capped by farm-dev-boundary (Day 3 lab)"
+aws iam attach-role-policy --role-name farm-dev-test-role --policy-arn arn:aws:iam::aws:policy/AdministratorAccess
+aws iam get-role --role-name farm-dev-test-role --query 'Role.PermissionsBoundary'
 ```
 
 Add a boundary to an existing role (the fix used in the lab):
 
 ```bash
-aws iam put-role-permissions-boundary --role-name menniboe-dev-test-role --permissions-boundary arn:aws:iam::$ACCOUNT_ID:policy/menniboe-dev-boundary
+aws iam put-role-permissions-boundary --role-name farm-dev-test-role --permissions-boundary arn:aws:iam::$ACCOUNT_ID:policy/farm-dev-boundary
 ```
 
 ### Policy Simulator (CLI equivalent)
 
 ```bash
 aws iam simulate-principal-policy \
-  --policy-source-arn arn:aws:iam::$ACCOUNT_ID:role/menniboe-dev-test-role \
+  --policy-source-arn arn:aws:iam::$ACCOUNT_ID:role/farm-dev-test-role \
   --action-names s3:ListAllMyBuckets iam:CreateUser ec2:RunInstances \
   --query 'EvaluationResults[].[EvalActionName,EvalDecision]' --output table
 ```
@@ -304,7 +304,7 @@ aws iam simulate-principal-policy \
 ### Assume the role and test live (CLI equivalent of Switch Role)
 
 ```bash
-CREDS=$(aws sts assume-role --role-arn arn:aws:iam::$ACCOUNT_ID:role/menniboe-dev-test-role --role-session-name dev-capped-test --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text)
+CREDS=$(aws sts assume-role --role-arn arn:aws:iam::$ACCOUNT_ID:role/farm-dev-test-role --role-session-name dev-capped-test --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text)
 export AWS_ACCESS_KEY_ID=$(echo "$CREDS" | cut -f1)
 export AWS_SECRET_ACCESS_KEY=$(echo "$CREDS" | cut -f2)
 export AWS_SESSION_TOKEN=$(echo "$CREDS" | cut -f3)
@@ -321,11 +321,11 @@ Expected: `s3 ls` succeeds; `iam list-roles` and `ec2 describe-instances` return
 ## Useful extras
 
 ```bash
-aws logs describe-log-groups --log-group-name-prefix /menniboe
-aws logs start-query --log-group-name /menniboe/orders-api --start-time $(date -d '-1 hour' +%s) --end-time $(date +%s) --query-string 'fields @timestamp, @message | filter @message like /payment failed/ | sort @timestamp desc'
+aws logs describe-log-groups --log-group-name-prefix /farm
+aws logs start-query --log-group-name /farm/orders-api --start-time $(date -d '-1 hour' +%s) --end-time $(date +%s) --query-string 'fields @timestamp, @message | filter @message like /payment failed/ | sort @timestamp desc'
 aws events list-rules --event-bus-name default
 aws configservice describe-configuration-recorder-status
-aws iam list-entities-for-policy --policy-arn arn:aws:iam::$ACCOUNT_ID:policy/menniboe-dev-boundary --entity-filter Role --policy-usage-filter PermissionsBoundary
+aws iam list-entities-for-policy --policy-arn arn:aws:iam::$ACCOUNT_ID:policy/farm-dev-boundary --entity-filter Role --policy-usage-filter PermissionsBoundary
 ```
 
 ## Teardown
@@ -335,10 +335,10 @@ Run as your normal user, one block at a time. `NoSuchEntity` / `NotFound` means 
 ### T1 Lab 4 role and boundary policy
 
 ```bash
-aws iam detach-role-policy --role-name menniboe-dev-test-role --policy-arn arn:aws:iam::aws:policy/AdministratorAccess
-aws iam delete-role-permissions-boundary --role-name menniboe-dev-test-role
-aws iam delete-role --role-name menniboe-dev-test-role
-aws iam delete-policy --policy-arn arn:aws:iam::$ACCOUNT_ID:policy/menniboe-dev-boundary
+aws iam detach-role-policy --role-name farm-dev-test-role --policy-arn arn:aws:iam::aws:policy/AdministratorAccess
+aws iam delete-role-permissions-boundary --role-name farm-dev-test-role
+aws iam delete-role --role-name farm-dev-test-role
+aws iam delete-policy --policy-arn arn:aws:iam::$ACCOUNT_ID:policy/farm-dev-boundary
 ```
 
 ### T2 Lab 3 Config rule, recorder, bucket, remediation role
@@ -372,41 +372,41 @@ aws ec2 delete-security-group --group-id sg-0bc73272616bb7e98
 ### T4 Lab 2 rule, role, trail, bucket
 
 ```bash
-TID=$(aws events list-targets-by-rule --rule menniboe-sg-ingress-alert --query 'Targets[].Id' --output text)
-aws events remove-targets --rule menniboe-sg-ingress-alert --ids $TID
-aws events delete-rule --name menniboe-sg-ingress-alert
+TID=$(aws events list-targets-by-rule --rule farm-sg-ingress-alert --query 'Targets[].Id' --output text)
+aws events remove-targets --rule farm-sg-ingress-alert --ids $TID
+aws events delete-rule --name farm-sg-ingress-alert
 EBROLE=Amazon_EventBridge_Invoke_Sns_1650777938
 ARNS=$(aws iam list-attached-role-policies --role-name $EBROLE --query 'AttachedPolicies[].PolicyArn' --output text)
 echo "$ARNS" | tr '\t' '\n' | while read -r P; do [ -n "$P" ] && aws iam detach-role-policy --role-name $EBROLE --policy-arn "$P" && aws iam delete-policy --policy-arn "$P"; done
 INL=$(aws iam list-role-policies --role-name $EBROLE --query 'PolicyNames' --output text)
 echo "$INL" | tr '\t' '\n' | while read -r N; do [ -n "$N" ] && aws iam delete-role-policy --role-name $EBROLE --policy-name "$N"; done
 aws iam delete-role --role-name $EBROLE
-aws cloudtrail delete-trail --name menniboe-audit-trail
+aws cloudtrail delete-trail --name farm-audit-trail
 aws s3 rb s3://day3-lab-aws-cloudtrail-logs-xyz --force
 ```
 
 ### T5 Lab 1 alarm, log group, SNS topic
 
 ```bash
-aws cloudwatch delete-alarms --alarm-names Menniboe-PaymentFailures-High
-aws logs delete-log-group --log-group-name /menniboe/orders-api
-aws sns delete-topic --topic-arn arn:aws:sns:us-east-1:$ACCOUNT_ID:menniboe-alerts
+aws cloudwatch delete-alarms --alarm-names Farm-PaymentFailures-High
+aws logs delete-log-group --log-group-name /farm/orders-api
+aws sns delete-topic --topic-arn arn:aws:sns:us-east-1:$ACCOUNT_ID:farm-alerts
 rm -f events.json
 ```
 
 ### T6 Verify
 
 ```bash
-aws iam list-roles --query "Roles[?contains(RoleName,'menniboe') || contains(RoleName,'day3') || contains(RoleName,'EventBridge_Invoke_Sns')].RoleName"
-aws iam list-policies --scope Local --query "Policies[?contains(PolicyName,'menniboe') || contains(PolicyName,'EventBridge_Invoke_Sns')].PolicyName"
+aws iam list-roles --query "Roles[?contains(RoleName,'farm') || contains(RoleName,'day3') || contains(RoleName,'EventBridge_Invoke_Sns')].RoleName"
+aws iam list-policies --scope Local --query "Policies[?contains(PolicyName,'farm') || contains(PolicyName,'EventBridge_Invoke_Sns')].PolicyName"
 aws configservice describe-config-rules --query 'ConfigRules[].ConfigRuleName'
 aws configservice describe-configuration-recorders --query 'ConfigurationRecorders[].name'
-aws ec2 describe-security-groups --query "SecurityGroups[?GroupName=='menniboe-lab-sg'].GroupId"
-aws events list-rules --query "Rules[?Name=='menniboe-sg-ingress-alert'].Name"
+aws ec2 describe-security-groups --query "SecurityGroups[?GroupName=='farm-lab-sg'].GroupId"
+aws events list-rules --query "Rules[?Name=='farm-sg-ingress-alert'].Name"
 aws cloudtrail describe-trails --query 'trailList[].Name'
-aws cloudwatch describe-alarms --alarm-names Menniboe-PaymentFailures-High --query 'MetricAlarms[].AlarmName'
-aws logs describe-log-groups --log-group-name-prefix /menniboe --query 'logGroups[].logGroupName'
-aws sns list-topics --query "Topics[?contains(TopicArn,'menniboe-alerts')]"
+aws cloudwatch describe-alarms --alarm-names Farm-PaymentFailures-High --query 'MetricAlarms[].AlarmName'
+aws logs describe-log-groups --log-group-name-prefix /farm --query 'logGroups[].logGroupName'
+aws sns list-topics --query "Topics[?contains(TopicArn,'farm-alerts')]"
 aws s3 ls
 ```
 

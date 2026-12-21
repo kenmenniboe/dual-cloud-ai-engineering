@@ -14,7 +14,7 @@ The lab itself was built in the **Azure portal**. This file has:
 ### Teardown verification (first attempt: stopped at the management group check)
 
 ```bash
-az account set --subscription "Lab Subscription 1" && echo "rg-gov-lab exists: $(az group exists -n rg-gov-lab)" && echo "--- lab management group:" && az account management-group list --query "[?name=='mg-menniboe-lab'].name" -o tsv && echo "--- lab policy assignments:" && az policy assignment list --disable-scope-strict-match --query "[?contains(displayName,'Menniboe') || contains(displayName,'Inherit cc')].displayName" -o tsv && echo "--- locks:" && az lock list --query "[].name" -o tsv && echo "--- budgets:" && az consumption budget list --query "[].name" -o tsv && echo "--- kept action group:" && az monitor action-group list -g rg-cost-alerts --query "[].name" -o tsv
+az account set --subscription "Lab Subscription 1" && echo "rg-gov-lab exists: $(az group exists -n rg-gov-lab)" && echo "--- lab management group:" && az account management-group list --query "[?name=='mg-farm-lab'].name" -o tsv && echo "--- lab policy assignments:" && az policy assignment list --disable-scope-strict-match --query "[?contains(displayName,'the farm') || contains(displayName,'Inherit cc')].displayName" -o tsv && echo "--- locks:" && az lock list --query "[].name" -o tsv && echo "--- budgets:" && az consumption budget list --query "[].name" -o tsv && echo "--- kept action group:" && az monitor action-group list -g rg-cost-alerts --query "[].name" -o tsv
 ```
 
 Output: `rg-gov-lab exists: false`, then `AuthorizationFailed` on `Microsoft.Management/managementGroups/read` at the tenant root. `&&` stopped the rest of the chain.
@@ -22,7 +22,7 @@ Output: `rg-gov-lab exists: false`, then `AuthorizationFailed` on `Microsoft.Man
 ### Teardown verification (`;` chaining, so one error can't stop the rest)
 
 ```bash
-echo "--- lab policy assignments:"; az policy assignment list --disable-scope-strict-match --query "[?contains(displayName,'Menniboe') || contains(displayName,'Inherit cc')].displayName" -o tsv; echo "--- locks:"; az lock list --query "[].name" -o tsv; echo "--- budgets:"; az consumption budget list --query "[].name" -o tsv; echo "--- kept action group:"; az monitor action-group list -g rg-cost-alerts --query "[].name" -o tsv
+echo "--- lab policy assignments:"; az policy assignment list --disable-scope-strict-match --query "[?contains(displayName,'the farm') || contains(displayName,'Inherit cc')].displayName" -o tsv; echo "--- locks:"; az lock list --query "[].name" -o tsv; echo "--- budgets:"; az consumption budget list --query "[].name" -o tsv; echo "--- kept action group:"; az monitor action-group list -g rg-cost-alerts --query "[].name" -o tsv
 ```
 
 Output: no assignments, no locks, `budget-sub-labs-monthly`, `ag-lab-cost-email`.
@@ -35,7 +35,7 @@ Output: no assignments, no locks, `budget-sub-labs-monthly`, `ag-lab-cost-email`
 
 ```bash
 SUB="Lab Subscription 1"
-MG="mg-menniboe-lab"
+MG="mg-farm-lab"
 RG="rg-gov-lab"
 LOC="eastus"
 az account set --subscription "$SUB"
@@ -47,7 +47,7 @@ MG_SCOPE="/providers/Microsoft.Management/managementGroups/$MG"
 
 ```bash
 # Step 1: management group
-az account management-group create --name "$MG" --display-name "Menniboe Lab"
+az account management-group create --name "$MG" --display-name "Farm Lab"
 
 # Step 2: move the subscription under it
 az account management-group subscription add --name "$MG" --subscription "$SUB_ID"
@@ -67,7 +67,7 @@ echo "$ALLOWED_LOC_DEF $INHERIT_TAG_DEF"
 # Step 4: Allowed locations (Deny) at the management group, enforcement Default
 az policy assignment create \
   --name "allowed-locations-mg" \
-  --display-name "Allowed locations - Menniboe Lab" \
+  --display-name "Allowed locations - Farm Lab" \
   --description "Lab: deny resources outside East US" \
   --scope "$MG_SCOPE" \
   --policy "$ALLOWED_LOC_DEF" \

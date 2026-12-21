@@ -97,7 +97,7 @@ sudo nano /etc/nginx/sites-available/default
 ## 9. Trusting the Cert to Remove the Warning (reference — not run this session)
 ```bash
 # Linux system trust store
-sudo cp /etc/nginx/selfsigned.crt /usr/local/share/ca-certificates/menniboe-selfsigned.crt
+sudo cp /etc/nginx/selfsigned.crt /usr/local/share/ca-certificates/farm-selfsigned.crt
 sudo update-ca-certificates
 # macOS: import the .crt into Keychain Access → set "Always Trust"
 ```

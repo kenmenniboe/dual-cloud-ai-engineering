@@ -1,6 +1,6 @@
 # AWS Decoupling & Messaging: SQS, SNS, Kinesis, Data Firehose, Amazon MQ
 
-**Track:** AWS Solutions Architect Associate (SAA-C03) · **Region:** us-east-1 · **Theme:** Menniboe Farm orders
+**Track:** AWS Solutions Architect Associate (SAA-C03) · **Region:** us-east-1 · **Theme:** the farm orders
 
 ![Architecture diagram](images/architecture-diagram.svg)
 

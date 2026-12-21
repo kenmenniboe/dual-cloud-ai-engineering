@@ -12,7 +12,7 @@
 - Azure Portal → **Create a Resource** → **App Service** → **Create**
 - Fill in:
   - Subscription & Resource Group
-  - Name: e.g. `menniboe-demo`
+  - Name: e.g. `farm-demo`
   - Publish: `Code`
   - Runtime stack: your choice
   - Region: closest to you
@@ -29,7 +29,7 @@
 - App Service → **Overview** → click the URL
 
 ```
-https://menniboe-demo.azurewebsites.net
+https://farm-demo.azurewebsites.net
 ```
 
 - Expected: Azure default welcome page
@@ -59,7 +59,7 @@ https://menniboe-demo.azurewebsites.net
 
 | Type  | Host        | Value                                  |
 |-------|-------------|----------------------------------------|
-| CNAME | `www`       | `menniboe-demo.azurewebsites.net`      |
+| CNAME | `www`       | `farm-demo.azurewebsites.net`      |
 | TXT   | `asuid.www` | *(Azure verification code)*            |
 
 > ℹ️ Propagation usually takes 1–5 minutes.

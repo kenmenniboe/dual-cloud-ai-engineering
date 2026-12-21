@@ -792,7 +792,7 @@ rules, watch the request time out, then add outbound 1024–65535 and watch it w
 **Placeholders used throughout — substitute your own:**
 
 ```
-<BUCKET>            e.g. menniboe-cdn-lab-xyz-01
+<BUCKET>            e.g. farm-cdn-lab-xyz-01
 <DISTRIBUTION_ID>   e.g. E1XXXXXXXXXXXX
 <DIST_DOMAIN>       e.g. dXXXXXXXXXXXXX.cloudfront.net
 <ACCOUNT_ID>        your 12-digit AWS account ID
@@ -815,7 +815,7 @@ rules, watch the request time out, then add outbound 1024–65535 and watch it w
 Build a folder with the page at the root and images in a subfolder:
 
 ```
-menniboe-cdn-lab/
+farm-cdn-lab/
 ├── index.html
 └── images/
     ├── goats.jpg          ├── tomatoes.jpg         ├── dairy.jpg
@@ -867,7 +867,7 @@ magick input.avif output.jpg
 **Always verify locally before uploading:**
 
 ```bash
-cd ~/Desktop/menniboe-cdn-lab
+cd ~/Desktop/farm-cdn-lab
 open index.html
 ```
 
@@ -930,7 +930,7 @@ aws s3 mb s3://<BUCKET> --region us-east-1
 ### Step 1.2 — Upload the site
 
 ```bash
-cd ~/Desktop/menniboe-cdn-lab
+cd ~/Desktop/farm-cdn-lab
 aws s3 sync . s3://<BUCKET>/
 aws s3 ls s3://<BUCKET>/ --recursive --human-readable
 ```
@@ -1041,7 +1041,7 @@ protection.
 
 | Section | Field | Value |
 |---|---|---|
-| **Distribution options** | Distribution name | `menniboe-cdn-lab` |
+| **Distribution options** | Distribution name | `farm-cdn-lab` |
 | | Description | *leave blank* |
 | | Distribution type | **Single website configuration** |
 | **Domain** | Route 53 managed domain | *leave blank* |
@@ -1341,11 +1341,11 @@ Without invalidation, an edit wouldn't reach users for a full day.
 Change something visible in `index.html`:
 
 ```html
-<h1>Welcome to Menniboe Farm — Fall Harvest 2026</h1>
+<h1>Welcome to the farm — Fall Harvest 2026</h1>
 ```
 
 ```bash
-cd ~/Desktop/menniboe-cdn-lab
+cd ~/Desktop/farm-cdn-lab
 aws s3 cp index.html s3://<BUCKET>/index.html
 
 aws s3api head-object --bucket <BUCKET> --key index.html \
@@ -1374,11 +1374,11 @@ done
 **Actual result — the OLD heading, three times:**
 
 ```
-        <h1>Welcome to Menniboe Farm – From the Soil to You</h1>
+        <h1>Welcome to the farm – From the Soil to You</h1>
 x-cache: Hit from cloudfront
 age: 690
 ---
-        <h1>Welcome to Menniboe Farm – From the Soil to You</h1>
+        <h1>Welcome to the farm – From the Soil to You</h1>
 x-cache: Hit from cloudfront
 age: 691
 ---
@@ -1462,10 +1462,10 @@ done
 **Actual result — the NEW heading, `age` reset:**
 
 ```
-        <h1>Welcome to Menniboe Farm – Fall Harvest 2026</h1>
+        <h1>Welcome to the farm – Fall Harvest 2026</h1>
 x-cache: Hit from cloudfront
 ---
-        <h1>Welcome to Menniboe Farm – Fall Harvest 2026</h1>
+        <h1>Welcome to the farm – Fall Harvest 2026</h1>
 x-cache: Hit from cloudfront
 age: 1
 ```
@@ -1526,7 +1526,7 @@ underneath.
 ### Step 5.1 — Export the config
 
 ```bash
-cd ~/Desktop/menniboe-cdn-lab
+cd ~/Desktop/farm-cdn-lab
 
 aws cloudfront get-distribution-config --id <DISTRIBUTION_ID> > dist-config.json
 

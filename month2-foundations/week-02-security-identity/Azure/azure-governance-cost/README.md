@@ -1,6 +1,6 @@
 # AZ-104: Azure Governance and Cost Management
 
-Covers the **Manage Azure subscriptions and governance** part of AZ-104, built hands-on in the Azure portal with the Menniboe Farm theme.
+Covers the **Manage Azure subscriptions and governance** part of AZ-104, built hands-on in the Azure portal with the farm theme.
 
 ![Lab overview](images/diagrams/10-lab-overview.svg)
 
@@ -18,7 +18,7 @@ Covers the **Manage Azure subscriptions and governance** part of AZ-104, built h
 | Test | Result |
 |---|---|
 | Policy assigned at a management group reached a resource group 2 levels down | Proven |
-| VNet in West Europe (blocked region) | **Denied** in preflight; Activity log named `Allowed locations - Menniboe Lab` with scope `mg-menniboe-lab` |
+| VNet in West Europe (blocked region) | **Denied** in preflight; Activity log named `Allowed locations - Farm Lab` with scope `mg-farm-lab` |
 | VNet in East US with **no tags typed** | Created with `cc : farm-ops` only (Modify policy); `env` absent |
 | Delete a VNet inside a CanNotDelete-locked resource group, as Owner | **Blocked**; error named the resource group as the locked scope |
 | Email action group | Verified (2 confirmation emails) |

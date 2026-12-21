@@ -19,7 +19,7 @@ Worked through the full **Serverless** section of the AWS Solutions Architect As
 
 ## Hands-on result
 
-Built the **Menniboe Farm egg log API**: API Gateway (REST, Regional) → Lambda (Python 3.14, arm64) → DynamoDB (on-demand).
+Built the **the farm egg log API**: API Gateway (REST, Regional) → Lambda (Python 3.14, arm64) → DynamoDB (on-demand).
 
 | Check | Result |
 |---|---|

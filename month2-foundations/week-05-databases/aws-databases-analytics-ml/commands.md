@@ -33,7 +33,7 @@ echo $0
 
 ```bash
 # Verify the table is gone after deletion
-aws dynamodb describe-table --table-name menniboe-farm-orders
+aws dynamodb describe-table --table-name farm-orders
 ```
 
 ### CLI equivalents (Lab 1 redo)
@@ -41,48 +41,48 @@ aws dynamodb describe-table --table-name menniboe-farm-orders
 ```bash
 # Create the table: partition key customerId, sort key orderDate, on-demand
 aws dynamodb create-table \
-  --table-name menniboe-farm-orders \
+  --table-name farm-orders \
   --attribute-definitions AttributeName=customerId,AttributeType=S AttributeName=orderDate,AttributeType=S \
   --key-schema AttributeName=customerId,KeyType=HASH AttributeName=orderDate,KeyType=RANGE \
   --billing-mode PAY_PER_REQUEST \
   --tags Key=Project,Value=SAA-Day2
 
-aws dynamodb wait table-exists --table-name menniboe-farm-orders
+aws dynamodb wait table-exists --table-name farm-orders
 
 # Add the three items (DynamoDB JSON: S = string, N = number)
-aws dynamodb put-item --table-name menniboe-farm-orders --item \
+aws dynamodb put-item --table-name farm-orders --item \
   '{"customerId":{"S":"C001"},"orderDate":{"S":"2026-10-01"},"product":{"S":"heirloom tomatoes"},"qty":{"N":"5"},"total":{"N":"22.50"}}'
-aws dynamodb put-item --table-name menniboe-farm-orders --item \
+aws dynamodb put-item --table-name farm-orders --item \
   '{"customerId":{"S":"C001"},"orderDate":{"S":"2026-10-15"},"product":{"S":"organic peppers"},"qty":{"N":"3"},"total":{"N":"9.00"}}'
-aws dynamodb put-item --table-name menniboe-farm-orders --item \
+aws dynamodb put-item --table-name farm-orders --item \
   '{"customerId":{"S":"C002"},"orderDate":{"S":"2026-10-10"},"product":{"S":"sweet corn"},"qty":{"N":"12"},"total":{"N":"18.00"}}'
 
 # Query: one partition, sort key begins with 2026-10
-aws dynamodb query --table-name menniboe-farm-orders \
+aws dynamodb query --table-name farm-orders \
   --key-condition-expression "customerId = :c AND begins_with(orderDate, :m)" \
   --expression-attribute-values '{":c":{"S":"C001"},":m":{"S":"2026-10"}}' \
   --return-consumed-capacity TOTAL
 
 # Scan with a filter: reads every item, returns matches
-aws dynamodb scan --table-name menniboe-farm-orders \
+aws dynamodb scan --table-name farm-orders \
   --filter-expression "product = :p" \
   --expression-attribute-values '{":p":{"S":"sweet corn"}}' \
   --return-consumed-capacity TOTAL
 
 # Add a TTL attribute (Number, epoch seconds) to C002
 EXP=$(date -d '+10 minutes' +%s)
-aws dynamodb update-item --table-name menniboe-farm-orders \
+aws dynamodb update-item --table-name farm-orders \
   --key '{"customerId":{"S":"C002"},"orderDate":{"S":"2026-10-10"}}' \
   --update-expression "SET expiresAt = :e" \
   --expression-attribute-values "{\":e\":{\"N\":\"$EXP\"}}"
 
 # Turn on TTL and check its status
-aws dynamodb update-time-to-live --table-name menniboe-farm-orders \
+aws dynamodb update-time-to-live --table-name farm-orders \
   --time-to-live-specification "Enabled=true, AttributeName=expiresAt"
-aws dynamodb describe-time-to-live --table-name menniboe-farm-orders
+aws dynamodb describe-time-to-live --table-name farm-orders
 
 # Teardown
-aws dynamodb delete-table --table-name menniboe-farm-orders
+aws dynamodb delete-table --table-name farm-orders
 ```
 
 ---
@@ -109,24 +109,24 @@ order_id,product,quantity,price
 EOF
 
 # Upload into Hive-style partition prefixes
-aws s3 cp sales-09.csv s3://menniboe-sales-lake-lab/sales/year=2026/month=09/sales.csv
-aws s3 cp sales-10.csv s3://menniboe-sales-lake-lab/sales/year=2026/month=10/sales.csv
+aws s3 cp sales-09.csv s3://farm-sales-lake-lab/sales/year=2026/month=09/sales.csv
+aws s3 cp sales-10.csv s3://farm-sales-lake-lab/sales/year=2026/month=10/sales.csv
 
 # List everything in the data bucket
-aws s3 ls s3://menniboe-sales-lake-lab/ --recursive
+aws s3 ls s3://farm-sales-lake-lab/ --recursive
 ```
 
 ### CLI equivalents (bucket creation and teardown)
 
 ```bash
-aws s3 mb s3://menniboe-sales-lake-lab --region us-east-1
-aws s3 mb s3://menniboe-athena-results-lab --region us-east-1
-aws s3api put-bucket-tagging --bucket menniboe-sales-lake-lab --tagging 'TagSet=[{Key=Project,Value=SAA-Day2}]'
-aws s3api put-bucket-tagging --bucket menniboe-athena-results-lab --tagging 'TagSet=[{Key=Project,Value=SAA-Day2}]'
+aws s3 mb s3://farm-sales-lake-lab --region us-east-1
+aws s3 mb s3://farm-athena-results-lab --region us-east-1
+aws s3api put-bucket-tagging --bucket farm-sales-lake-lab --tagging 'TagSet=[{Key=Project,Value=SAA-Day2}]'
+aws s3api put-bucket-tagging --bucket farm-athena-results-lab --tagging 'TagSet=[{Key=Project,Value=SAA-Day2}]'
 
 # Teardown: empty and delete in one command
-aws s3 rb s3://menniboe-sales-lake-lab --force
-aws s3 rb s3://menniboe-athena-results-lab --force
+aws s3 rb s3://farm-sales-lake-lab --force
+aws s3 rb s3://farm-athena-results-lab --force
 ```
 
 ---
@@ -137,44 +137,44 @@ aws s3 rb s3://menniboe-athena-results-lab --force
 
 ```bash
 # Database
-aws glue create-database --database-input '{"Name":"menniboe_sales_db","Description":"Day 2 farm sales data lake"}'
+aws glue create-database --database-input '{"Name":"farm_sales_db","Description":"Day 2 farm sales data lake"}'
 
 # Crawler IAM role: trust policy for the Glue service
 cat > glue-trust.json <<'EOF'
 { "Version": "2012-10-17",
   "Statement": [{ "Effect": "Allow", "Principal": { "Service": "glue.amazonaws.com" }, "Action": "sts:AssumeRole" }] }
 EOF
-aws iam create-role --role-name AWSGlueServiceRole-menniboe --assume-role-policy-document file://glue-trust.json
-aws iam attach-role-policy --role-name AWSGlueServiceRole-menniboe \
+aws iam create-role --role-name AWSGlueServiceRole-farm --assume-role-policy-document file://glue-trust.json
+aws iam attach-role-policy --role-name AWSGlueServiceRole-farm \
   --policy-arn arn:aws:iam::aws:policy/service-role/AWSGlueServiceRole
 
 # Least-privilege S3 read on the sales/ prefix (inline policy)
 cat > glue-s3.json <<'EOF'
 { "Version": "2012-10-17",
   "Statement": [
-    { "Effect": "Allow", "Action": "s3:ListBucket", "Resource": "arn:aws:s3:::menniboe-sales-lake-lab" },
-    { "Effect": "Allow", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::menniboe-sales-lake-lab/sales/*" } ] }
+    { "Effect": "Allow", "Action": "s3:ListBucket", "Resource": "arn:aws:s3:::farm-sales-lake-lab" },
+    { "Effect": "Allow", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::farm-sales-lake-lab/sales/*" } ] }
 EOF
-aws iam put-role-policy --role-name AWSGlueServiceRole-menniboe --policy-name sales-read --policy-document file://glue-s3.json
+aws iam put-role-policy --role-name AWSGlueServiceRole-farm --policy-name sales-read --policy-document file://glue-s3.json
 
 # Crawler pointed at sales/ (not the bucket root)
-aws glue create-crawler --name menniboe-sales-crawler \
-  --role AWSGlueServiceRole-menniboe \
-  --database-name menniboe_sales_db \
-  --targets '{"S3Targets":[{"Path":"s3://menniboe-sales-lake-lab/sales/"}]}' \
+aws glue create-crawler --name farm-sales-crawler \
+  --role AWSGlueServiceRole-farm \
+  --database-name farm_sales_db \
+  --targets '{"S3Targets":[{"Path":"s3://farm-sales-lake-lab/sales/"}]}' \
   --tags Project=SAA-Day2
 
-aws glue start-crawler --name menniboe-sales-crawler
-aws glue get-crawler --name menniboe-sales-crawler --query 'Crawler.{State:State,LastRun:LastCrawl.Status}'
+aws glue start-crawler --name farm-sales-crawler
+aws glue get-crawler --name farm-sales-crawler --query 'Crawler.{State:State,LastRun:LastCrawl.Status}'
 
 # Inspect the table and partitions
-aws glue get-table --database-name menniboe_sales_db --name sales \
+aws glue get-table --database-name farm_sales_db --name sales \
   --query 'Table.{Columns:StorageDescriptor.Columns,Partitions:PartitionKeys,Location:StorageDescriptor.Location}'
-aws glue get-partitions --database-name menniboe_sales_db --table-name sales --query 'Partitions[].Values'
+aws glue get-partitions --database-name farm_sales_db --table-name sales --query 'Partitions[].Values'
 
 # Teardown
-aws glue delete-crawler --name menniboe-sales-crawler
-aws glue delete-database --name menniboe_sales_db
+aws glue delete-crawler --name farm-sales-crawler
+aws glue delete-database --name farm_sales_db
 ```
 
 ---
@@ -188,7 +188,7 @@ aws glue delete-database --name menniboe_sales_db
 SELECT * FROM sales;
 
 -- Same query the Glue "Table data" link generates (fully qualified name)
-SELECT * FROM "menniboe_sales_db"."sales" limit 10;
+SELECT * FROM "farm_sales_db"."sales" limit 10;
 
 -- One partition only (partition pruning); partitions are strings, so quote them
 SELECT product,
@@ -205,11 +205,11 @@ ORDER BY revenue DESC;
 ```bash
 # Set the result location on the workgroup (durable, unlike the console's Query settings)
 aws athena update-work-group --work-group primary \
-  --configuration-updates 'ResultConfigurationUpdates={OutputLocation=s3://menniboe-athena-results-lab/}'
+  --configuration-updates 'ResultConfigurationUpdates={OutputLocation=s3://farm-athena-results-lab/}'
 
 # Run a query and read its stats and results
 QID=$(aws athena start-query-execution --work-group primary \
-  --query-execution-context Database=menniboe_sales_db \
+  --query-execution-context Database=farm_sales_db \
   --query-string "SELECT * FROM sales" --query 'QueryExecutionId' --output text)
 
 aws athena get-query-execution --query-execution-id "$QID" \
@@ -222,11 +222,11 @@ aws athena get-query-results --query-execution-id "$QID"
 ## Teardown verification
 
 ```bash
-aws s3 ls | grep menniboe                                        # no output = buckets gone
-aws glue get-crawler --name menniboe-sales-crawler               # EntityNotFoundException
-aws glue get-database --name menniboe_sales_db                   # EntityNotFoundException
-aws dynamodb describe-table --table-name menniboe-farm-orders    # ResourceNotFoundException
-aws iam get-role --role-name AWSGlueServiceRole-menniboe --query 'Role.Arn'   # NoSuchEntity once deleted
+aws s3 ls | grep farm                                        # no output = buckets gone
+aws glue get-crawler --name farm-sales-crawler               # EntityNotFoundException
+aws glue get-database --name farm_sales_db                   # EntityNotFoundException
+aws dynamodb describe-table --table-name farm-orders    # ResourceNotFoundException
+aws iam get-role --role-name AWSGlueServiceRole-farm --query 'Role.Arn'   # NoSuchEntity once deleted
 ```
 
 ---
@@ -239,7 +239,7 @@ Deletes the wizard-created lab roles and their leftover customer-managed policie
 setopt nobanghist 2>/dev/null   # zsh: stop "!" history expansion (harmless in bash)
 
 # 1. Preview the roles to delete
-ROLES=$(aws iam list-roles --query "Roles[?starts_with(RoleName,'AWSGlueServiceRole-menniboe') || starts_with(RoleName,'KinesisFirehoseServiceRole-menniboe') || starts_with(RoleName,'hello-lambda-webapp-role') || starts_with(RoleName,'StorageGatewayBucketAccessRole')].RoleName" --output text)
+ROLES=$(aws iam list-roles --query "Roles[?starts_with(RoleName,'AWSGlueServiceRole-farm') || starts_with(RoleName,'KinesisFirehoseServiceRole-farm') || starts_with(RoleName,'hello-lambda-webapp-role') || starts_with(RoleName,'StorageGatewayBucketAccessRole')].RoleName" --output text)
 echo "$ROLES" | tr '\t' '\n'
 
 # 2. Delete a role: detach managed policies, delete inline policies, remove from instance profiles, delete
@@ -261,7 +261,7 @@ delete_role() {
 echo "$ROLES" | tr '\t' '\n' | while read -r R; do delete_role "$R"; done
 
 # 4. Preview unattached wizard-created policies
-aws iam list-policies --scope Local --query "Policies[?AttachmentCount==\`0\` && (contains(PolicyName,'menniboe') || contains(PolicyName,'StorageGateway'))].[PolicyName,Arn]" --output table
+aws iam list-policies --scope Local --query "Policies[?AttachmentCount==\`0\` && (contains(PolicyName,'farm') || contains(PolicyName,'StorageGateway'))].[PolicyName,Arn]" --output table
 
 # 5. Delete a policy: remove non-default versions first, then the policy
 delete_policy() {
@@ -272,7 +272,7 @@ delete_policy() {
   aws iam delete-policy --policy-arn "$A" && echo "deleted $A"
 }
 
-aws iam list-policies --scope Local --query "Policies[?AttachmentCount==\`0\` && (contains(PolicyName,'menniboe') || contains(PolicyName,'StorageGateway'))].Arn" --output text | tr '\t' '\n' | while read -r A; do
+aws iam list-policies --scope Local --query "Policies[?AttachmentCount==\`0\` && (contains(PolicyName,'farm') || contains(PolicyName,'StorageGateway'))].Arn" --output text | tr '\t' '\n' | while read -r A; do
   delete_policy "$A"
 done
 

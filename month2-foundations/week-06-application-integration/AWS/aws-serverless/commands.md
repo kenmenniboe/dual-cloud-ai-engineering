@@ -10,7 +10,7 @@ The lab was built in the **console** (steps in [notes.md](notes.md)). These comm
 ```bash
 setopt interactivecomments
 REGION=us-east-1
-ROLE=MenniboeEggLogger-role-<your-suffix>
+ROLE=FarmEggLogger-role-<your-suffix>
 API_ID=<your-api-id>
 ```
 
@@ -25,14 +25,14 @@ aws apigateway delete-rest-api --rest-api-id $API_ID --region $REGION
 ### Lambda function and log group
 
 ```bash
-aws lambda delete-function --function-name MenniboeEggLogger --region $REGION
-aws logs delete-log-group --log-group-name /aws/lambda/MenniboeEggLogger --region $REGION
+aws lambda delete-function --function-name FarmEggLogger --region $REGION
+aws logs delete-log-group --log-group-name /aws/lambda/FarmEggLogger --region $REGION
 ```
 
 ### IAM role (inline policy → managed policy → role)
 
 ```bash
-aws iam delete-role-policy --role-name $ROLE --policy-name MenniboeEggLogAccess
+aws iam delete-role-policy --role-name $ROLE --policy-name FarmEggLogAccess
 POLICY_ARN=$(aws iam list-attached-role-policies --role-name $ROLE --query 'AttachedPolicies[0].PolicyArn' --output text)
 aws iam detach-role-policy --role-name $ROLE --policy-arn $POLICY_ARN
 aws iam delete-policy --policy-arn $POLICY_ARN
@@ -42,19 +42,19 @@ aws iam delete-role --role-name $ROLE
 ### DynamoDB table
 
 ```bash
-aws dynamodb delete-table --table-name MenniboeEggLog --region $REGION --query 'TableDescription.TableStatus'
+aws dynamodb delete-table --table-name FarmEggLog --region $REGION --query 'TableDescription.TableStatus'
 ```
 
 ## 3. Leftover check (each should return `[]`)
 
 ```bash
-aws apigateway get-rest-apis --region $REGION --query "items[?name=='MenniboeEggAPI'].id"
-aws lambda list-functions --region $REGION --query "Functions[?FunctionName=='MenniboeEggLogger'].FunctionName"
-aws logs describe-log-groups --region $REGION --log-group-name-prefix /aws/lambda/MenniboeEgg --query "logGroups[].logGroupName"
-aws iam list-roles --query "Roles[?starts_with(RoleName, 'MenniboeEggLogger')].RoleName"
+aws apigateway get-rest-apis --region $REGION --query "items[?name=='FarmEggAPI'].id"
+aws lambda list-functions --region $REGION --query "Functions[?FunctionName=='FarmEggLogger'].FunctionName"
+aws logs describe-log-groups --region $REGION --log-group-name-prefix /aws/lambda/FarmEgg --query "logGroups[].logGroupName"
+aws iam list-roles --query "Roles[?starts_with(RoleName, 'FarmEggLogger')].RoleName"
 aws iam list-policies --scope Local --query "Policies[?starts_with(PolicyName, 'AWSLambdaBasicExecutionRole')].PolicyName"
-aws dynamodb list-tables --region $REGION --query "TableNames[?@=='MenniboeEggLog']"
-aws resourcegroupstaggingapi get-resources --region $REGION --tag-filters Key=Project,Values=menniboe-serverless-lab --query "ResourceTagMappingList[].ResourceARN"
+aws dynamodb list-tables --region $REGION --query "TableNames[?@=='FarmEggLog']"
+aws resourcegroupstaggingapi get-resources --region $REGION --tag-filters Key=Project,Values=farm-serverless-lab --query "ResourceTagMappingList[].ResourceARN"
 ```
 
 ## 4. Test and browser checks
@@ -78,17 +78,17 @@ API Gateway POST test request body:
 {"coop": "south", "eggs": 9}
 ```
 
-## 5. IAM inline policy (`MenniboeEggLogAccess`)
+## 5. IAM inline policy (`FarmEggLogAccess`)
 
 ```json
 {
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "MenniboeEggLogAccess",
+      "Sid": "FarmEggLogAccess",
       "Effect": "Allow",
       "Action": ["dynamodb:PutItem", "dynamodb:Scan"],
-      "Resource": "arn:aws:dynamodb:us-east-1:*:table/MenniboeEggLog"
+      "Resource": "arn:aws:dynamodb:us-east-1:*:table/FarmEggLog"
     }
   ]
 }
@@ -137,6 +137,6 @@ def response(status, payload):
 
 ```bash
 git add aws-serverless/
-git commit -m "AWS SAA serverless section + Menniboe egg API lab"
+git commit -m "AWS SAA serverless section + the farm egg API lab"
 git push
 ```

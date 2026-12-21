@@ -85,9 +85,9 @@ After deleting the VPC:
 
 ```bash
 aws ec2 describe-vpcs --region us-east-1 --query 'Vpcs[].[VpcId,CidrBlock,IsDefault]' --output table
-aws ec2 describe-internet-gateways --region us-east-1 --filters Name=tag:Name,Values=menniboe-internet-GW --query 'InternetGateways[].InternetGatewayId' --output text
-aws ec2 describe-security-groups --region us-east-1 --filters Name=group-name,Values='menniboe-*' --query 'SecurityGroups[].[GroupName,GroupId]' --output table
-aws ec2 describe-network-acls --region us-east-1 --filters Name=tag:Name,Values=menniboe-public-nacl --query 'NetworkAcls[].NetworkAclId' --output text
+aws ec2 describe-internet-gateways --region us-east-1 --filters Name=tag:Name,Values=farm-internet-GW --query 'InternetGateways[].InternetGatewayId' --output text
+aws ec2 describe-security-groups --region us-east-1 --filters Name=group-name,Values='farm-*' --query 'SecurityGroups[].[GroupName,GroupId]' --output table
+aws ec2 describe-network-acls --region us-east-1 --filters Name=tag:Name,Values=farm-public-nacl --query 'NetworkAcls[].NetworkAclId' --output text
 aws ec2 describe-key-pairs --region us-east-1 --key-names MSuccess --query 'KeyPairs[].KeyName' --output text
 ```
 
@@ -101,17 +101,17 @@ Run in CloudShell. Each command saves the new ID in a variable for the next one.
 
 ```bash
 export AWS_REGION=us-east-1
-VPC=$(aws ec2 create-vpc --cidr-block 10.0.0.0/16 --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=menniboe-vpc}]' --query Vpc.VpcId --output text)
+VPC=$(aws ec2 create-vpc --cidr-block 10.0.0.0/16 --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=farm-vpc}]' --query Vpc.VpcId --output text)
 aws ec2 modify-vpc-attribute --vpc-id $VPC --enable-dns-hostnames '{"Value":true}'
-PUB=$(aws ec2 create-subnet --vpc-id $VPC --cidr-block 10.0.1.0/24 --availability-zone us-east-1a --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=menniboe-public-1a}]' --query Subnet.SubnetId --output text)
-PRIV=$(aws ec2 create-subnet --vpc-id $VPC --cidr-block 10.0.2.0/24 --availability-zone us-east-1b --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=menniboe-private-1b}]' --query Subnet.SubnetId --output text)
-IGW=$(aws ec2 create-internet-gateway --tag-specifications 'ResourceType=internet-gateway,Tags=[{Key=Name,Value=menniboe-internet-GW}]' --query InternetGateway.InternetGatewayId --output text)
+PUB=$(aws ec2 create-subnet --vpc-id $VPC --cidr-block 10.0.1.0/24 --availability-zone us-east-1a --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=farm-public-1a}]' --query Subnet.SubnetId --output text)
+PRIV=$(aws ec2 create-subnet --vpc-id $VPC --cidr-block 10.0.2.0/24 --availability-zone us-east-1b --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=farm-private-1b}]' --query Subnet.SubnetId --output text)
+IGW=$(aws ec2 create-internet-gateway --tag-specifications 'ResourceType=internet-gateway,Tags=[{Key=Name,Value=farm-internet-GW}]' --query InternetGateway.InternetGatewayId --output text)
 aws ec2 attach-internet-gateway --internet-gateway-id $IGW --vpc-id $VPC
-PUBRT=$(aws ec2 create-route-table --vpc-id $VPC --tag-specifications 'ResourceType=route-table,Tags=[{Key=Name,Value=menniboe-public-rt}]' --query RouteTable.RouteTableId --output text)
+PUBRT=$(aws ec2 create-route-table --vpc-id $VPC --tag-specifications 'ResourceType=route-table,Tags=[{Key=Name,Value=farm-public-rt}]' --query RouteTable.RouteTableId --output text)
 aws ec2 create-route --route-table-id $PUBRT --destination-cidr-block 0.0.0.0/0 --gateway-id $IGW
 aws ec2 associate-route-table --route-table-id $PUBRT --subnet-id $PUB
 aws ec2 modify-subnet-attribute --subnet-id $PUB --map-public-ip-on-launch
-PRIVRT=$(aws ec2 create-route-table --vpc-id $VPC --tag-specifications 'ResourceType=route-table,Tags=[{Key=Name,Value=menniboe-private-rt}]' --query RouteTable.RouteTableId --output text)
+PRIVRT=$(aws ec2 create-route-table --vpc-id $VPC --tag-specifications 'ResourceType=route-table,Tags=[{Key=Name,Value=farm-private-rt}]' --query RouteTable.RouteTableId --output text)
 aws ec2 associate-route-table --route-table-id $PRIVRT --subnet-id $PRIV
 ```
 
@@ -119,9 +119,9 @@ aws ec2 associate-route-table --route-table-id $PRIVRT --subnet-id $PRIV
 
 ```bash
 MYIP=YOUR_IP
-BSG=$(aws ec2 create-security-group --group-name menniboe-bastion-sg --description "SSH from my IP only" --vpc-id $VPC --query GroupId --output text)
+BSG=$(aws ec2 create-security-group --group-name farm-bastion-sg --description "SSH from my IP only" --vpc-id $VPC --query GroupId --output text)
 aws ec2 authorize-security-group-ingress --group-id $BSG --protocol tcp --port 22 --cidr $MYIP/32
-ASG=$(aws ec2 create-security-group --group-name menniboe-app-sg --description "SSH and ping from bastion SG only" --vpc-id $VPC --query GroupId --output text)
+ASG=$(aws ec2 create-security-group --group-name farm-app-sg --description "SSH and ping from bastion SG only" --vpc-id $VPC --query GroupId --output text)
 aws ec2 authorize-security-group-ingress --group-id $ASG --protocol tcp --port 22 --source-group $BSG
 aws ec2 authorize-security-group-ingress --group-id $ASG --protocol icmp --port -1 --source-group $BSG
 ```
@@ -130,15 +130,15 @@ aws ec2 authorize-security-group-ingress --group-id $ASG --protocol icmp --port 
 
 ```bash
 AMI=$(aws ssm get-parameter --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 --query Parameter.Value --output text)
-aws ec2 run-instances --image-id $AMI --instance-type t3.micro --key-name MSuccess --subnet-id $PUB --security-group-ids $BSG --associate-public-ip-address --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=menniboe-bastion}]' --query 'Instances[0].InstanceId' --output text
-aws ec2 run-instances --image-id $AMI --instance-type t3.micro --key-name MSuccess --subnet-id $PRIV --security-group-ids $ASG --no-associate-public-ip-address --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=menniboe-app}]' --query 'Instances[0].InstanceId' --output text
+aws ec2 run-instances --image-id $AMI --instance-type t3.micro --key-name MSuccess --subnet-id $PUB --security-group-ids $BSG --associate-public-ip-address --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=farm-bastion}]' --query 'Instances[0].InstanceId' --output text
+aws ec2 run-instances --image-id $AMI --instance-type t3.micro --key-name MSuccess --subnet-id $PRIV --security-group-ids $ASG --no-associate-public-ip-address --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=farm-app}]' --query 'Instances[0].InstanceId' --output text
 ```
 
 ### Lab 2: NAT gateway (billed hourly)
 
 ```bash
 ALLOC=$(aws ec2 allocate-address --domain vpc --query AllocationId --output text)
-NAT=$(aws ec2 create-nat-gateway --subnet-id $PUB --allocation-id $ALLOC --tag-specifications 'ResourceType=natgateway,Tags=[{Key=Name,Value=menniboe-nat-1a}]' --query NatGateway.NatGatewayId --output text)
+NAT=$(aws ec2 create-nat-gateway --subnet-id $PUB --allocation-id $ALLOC --tag-specifications 'ResourceType=natgateway,Tags=[{Key=Name,Value=farm-nat-1a}]' --query NatGateway.NatGatewayId --output text)
 aws ec2 wait nat-gateway-available --nat-gateway-ids $NAT
 aws ec2 create-route --route-table-id $PRIVRT --destination-cidr-block 0.0.0.0/0 --nat-gateway-id $NAT
 ```
@@ -155,7 +155,7 @@ aws ec2 delete-route --route-table-id $PRIVRT --destination-cidr-block 0.0.0.0/0
 ### Lab 3: NACL tests
 
 ```bash
-NACL=$(aws ec2 create-network-acl --vpc-id $VPC --tag-specifications 'ResourceType=network-acl,Tags=[{Key=Name,Value=menniboe-public-nacl}]' --query NetworkAcl.NetworkAclId --output text)
+NACL=$(aws ec2 create-network-acl --vpc-id $VPC --tag-specifications 'ResourceType=network-acl,Tags=[{Key=Name,Value=farm-public-nacl}]' --query NetworkAcl.NetworkAclId --output text)
 ASSOC=$(aws ec2 describe-network-acls --filters Name=association.subnet-id,Values=$PUB --query "NetworkAcls[].Associations[?SubnetId=='$PUB'].NetworkAclAssociationId" --output text)
 aws ec2 replace-network-acl-association --association-id $ASSOC --network-acl-id $NACL
 ```

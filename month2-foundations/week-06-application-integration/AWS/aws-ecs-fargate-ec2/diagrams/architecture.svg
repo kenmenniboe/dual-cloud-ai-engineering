@@ -21,7 +21,7 @@
     </style>
   </defs>
   <rect width="1400" height="940" fill="#FFFFFF"/>
-  <text x="30" y="38" font-size="22" font-weight="700" fill="#232F3E">Menniboe Farm on Amazon ECS: Phase 1 (Fargate) and Phase 2 (EC2 + capacity provider)</text>
+  <text x="30" y="38" font-size="22" font-weight="700" fill="#232F3E">The farm on Amazon ECS: Phase 1 (Fargate) and Phase 2 (EC2 + capacity provider)</text>
   <text x="30" y="60" class="sub">us-east-1 · default VPC · 3 AZs (1a, 1b, 1c) · one ALB and one ip-type target group shared by both phases</text>
 
   <!-- Users -->
@@ -38,7 +38,7 @@
   <text x="115" y="443" class="ts">--platform linux/amd64</text>
   <text x="115" y="470" class="ts">nginx:1.30.5-alpine</text>
   <text x="115" y="485" class="ts">+ apk upgrade</text>
-  <text x="115" y="500" class="ts">menniboe-farm:1.1</text>
+  <text x="115" y="500" class="ts">farm:1.1</text>
   <text x="115" y="530" class="ts">0 CVEs after fix</text>
   <text x="115" y="545" class="ts">(1.0 had 7 critical)</text>
 
@@ -49,7 +49,7 @@
   <!-- ECR -->
   <rect x="270" y="380" width="70" height="70" rx="8" fill="#ED7100"/><text x="305" y="424" class="gly">⬢</text>
   <text x="305" y="468" class="tl">Amazon ECR</text>
-  <text x="305" y="483" class="ts">menniboe-farm</text>
+  <text x="305" y="483" class="ts">farm</text>
   <text x="305" y="498" class="ts">scan on push</text>
 
   <!-- VPC -->

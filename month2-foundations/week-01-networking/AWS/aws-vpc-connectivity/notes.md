@@ -1,6 +1,6 @@
 # AWS VPC Connectivity: Peering, Endpoints, Flow Logs, Hybrid and Firewall
 
-AWS SAA-C03 · VPC Part 2 · Region `us-east-1` · Running example: Menniboe Farm orders platform
+AWS SAA-C03 · VPC Part 2 · Region `us-east-1` · Running example: The farm orders platform
 
 This is a reference guide for VPC connectivity. It covers how VPCs talk to each other, how private subnets reach AWS services, how traffic is logged and inspected, how on-premises networks connect, what data transfer costs, and how a whole VPC is firewalled. It ends with a full hands-on build that proves the core ideas in the console.
 
@@ -71,7 +71,7 @@ This is a reference guide for VPC connectivity. It covers how VPCs talk to each 
 > [!TIP]
 > **Exam clues:** "A peered with B and B peered with C, A cannot reach C" → create **A↔C peering**. "Many VPCs plus on-premises" → **Transit Gateway**. "Peering Active but no traffic" → check **both route tables**, then **Security Groups**.
 
-**Menniboe Farm example:** the orders app runs in a Prod VPC, and the analytics team owns a separate account and VPC. Peering lets analytics read the orders database privately. When a third Shared-Services VPC appears, each pair needs its own peering link.
+**The farm example:** the orders app runs in a Prod VPC, and the analytics team owns a separate account and VPC. Peering lets analytics read the orders database privately. When a third Shared-Services VPC appears, each pair needs its own peering link.
 
 ---
 
@@ -102,7 +102,7 @@ This is a reference guide for VPC connectivity. It covers how VPCs talk to each 
 > [!TIP]
 > **Exam clues:** "Private EC2 needs S3 at lowest cost" → **Gateway endpoint**. "On-premises servers need private S3 access over Direct Connect" → **Interface endpoint**. "Endpoint exists but EC2 still can't reach the service" → route table association (gateway), ENI Security Group (interface), endpoint policy, or VPC DNS settings.
 
-**Menniboe Farm example:** a private-subnet Lambda writing order receipts to S3 was sending traffic through a NAT Gateway and paying per-GB processing. A gateway endpoint makes the same traffic private and free.
+**The farm example:** a private-subnet Lambda writing order receipts to S3 was sending traffic through a NAT Gateway and paying per-GB processing. A gateway endpoint makes the same traffic private and free.
 
 ---
 
@@ -140,7 +140,7 @@ This is a reference guide for VPC connectivity. It covers how VPCs talk to each 
 > [!TIP]
 > **Exam clues:** "Find which IPs are hitting the instance most" → Flow Logs + Contributor Insights. "Query months of traffic records with SQL" → Flow Logs to S3 + Athena. "Inspect the payload" → **not** Flow Logs, use Traffic Mirroring.
 
-**Menniboe Farm example:** the website stops answering on port 443. Flow Logs show inbound ACCEPT and outbound REJECT on ephemeral ports, which points to a NACL missing an outbound rule for 1024–65535.
+**The farm example:** the website stops answering on port 443. Flow Logs show inbound ACCEPT and outbound REJECT on ephemeral ports, which points to a NACL missing an outbound rule for 1024–65535.
 
 ---
 
@@ -173,7 +173,7 @@ This is a reference guide for VPC connectivity. It covers how VPCs talk to each 
 > [!TIP]
 > **Exam clues:** "Connectivity needed this week" → **VPN**. "Branch offices must talk to each other and the VPC at low cost" → **CloudHub**. "Tunnel UP but no traffic" → **route propagation**.
 
-**Menniboe Farm example:** the office and the warehouse each get a VPN to the same VGW. Both reach the orders app privately, and the warehouse reaches the office print server through CloudHub.
+**The farm example:** the office and the warehouse each get a VPN to the same VGW. Both reach the orders app privately, and the warehouse reaches the office print server through CloudHub.
 
 ---
 
@@ -215,7 +215,7 @@ This is a reference guide for VPC connectivity. It covers how VPCs talk to each 
 > [!TIP]
 > **Exam clues:** "Fast and cheap" → VPN. "Consistent, high bandwidth" → DX. "Encrypted DX" → VPN over DX or MACsec. "DX failover on a budget" → VPN backup. "Needs it next week" → not DX.
 
-**Menniboe Farm example:** nightly multi-TB backups to S3 plus a latency-sensitive ERP. Use a 10 Gbps dedicated DX, a public VIF for S3, a private VIF for the VPC, and a VPN as backup.
+**The farm example:** nightly multi-TB backups to S3 plus a latency-sensitive ERP. Use a 10 Gbps dedicated DX, a public VIF for S3, a private VIF for the VPC, and a VPN as backup.
 
 ---
 
@@ -244,7 +244,7 @@ This is a reference guide for VPC connectivity. It covers how VPCs talk to each 
 > [!TIP]
 > **Exam clues:** "Hundreds of VPCs across accounts" → TGW + RAM. "Increase VPN bandwidth" → TGW + **ECMP**. "Multicast" → TGW. "Share one DX across accounts" → DX → transit VIF → DX Gateway → TGW.
 
-**Menniboe Farm example:** 15 VPCs across Prod, Dev and Analytics accounts plus two offices on VPN. Peering would need over 100 links. One TGW shared through RAM, with route tables isolating Dev from Prod, does it with one hub.
+**The farm example:** 15 VPCs across Prod, Dev and Analytics accounts plus two offices on VPN. Peering would need over 100 links. One TGW shared through RAM, with route tables isolating Dev from Prod, does it with one hub.
 
 ---
 
@@ -270,7 +270,7 @@ This is a reference guide for VPC connectivity. It covers how VPCs talk to each 
 > [!TIP]
 > **Exam clues:** "Inspect payloads with an IDS without affecting production" → Traffic Mirroring to an **NLB** in front of the appliance fleet.
 
-**Menniboe Farm example:** security suspects malware on one web server. Its ENI is mirrored through an NLB to an IDS fleet that inspects payloads without touching the live server.
+**The farm example:** security suspects malware on one web server. Its ENI is mirrored through an NLB to an IDS fleet that inspects payloads without touching the live server.
 
 ---
 
@@ -294,7 +294,7 @@ This is a reference guide for VPC connectivity. It covers how VPCs talk to each 
 > [!TIP]
 > **Exam clues:** "Private IPv6 instances need outbound only" → **EIGW**. "Cannot launch, IPv6 addresses free" → **out of IPv4**.
 
-**Menniboe Farm example:** private app servers download OS patches over IPv6 but must never be reachable from the internet. NAT Gateway for IPv4, EIGW for IPv6.
+**The farm example:** private app servers download OS patches over IPv6 but must never be reachable from the internet. NAT Gateway for IPv4, EIGW for IPv6.
 
 ---
 
@@ -322,7 +322,7 @@ This is a reference guide for VPC connectivity. It covers how VPCs talk to each 
 > [!TIP]
 > **Exam clues:** "Reduce cost of private EC2 traffic to S3" → gateway endpoint. "Cut transfer cost between two instances" → same AZ + private IP. "Cheapest public downloads" → CloudFront in front of S3.
 
-**Menniboe Farm example:** a nightly job moves 2 TB from private EC2 to S3 through a NAT Gateway. A gateway endpoint removes the processing fee with no code change.
+**The farm example:** a nightly job moves 2 TB from private EC2 to S3 through a NAT Gateway. A gateway endpoint removes the processing fee with no code change.
 
 ---
 
@@ -353,7 +353,7 @@ This is a reference guide for VPC connectivity. It covers how VPCs talk to each 
 > [!TIP]
 > **Exam clues:** "Allow outbound only to approved domains" → Network Firewall domain list. "IPS for all VPC traffic" → Network Firewall. "Central rules for many accounts" → Firewall Manager.
 
-**Menniboe Farm example:** compliance requires outbound access only to approved domains (OS updates, payment API) with all traffic inspected. SGs and NACLs can't filter by domain, so Network Firewall with a domain allow list and IPS rules is the fit.
+**The farm example:** compliance requires outbound access only to approved domains (OS updates, payment API) with all traffic inspected. SGs and NACLs can't filter by domain, so Network Firewall with a domain allow list and IPS rules is the fit.
 
 ---
 
@@ -815,7 +815,7 @@ Endpoint details: Type Gateway, **Private DNS names enabled = No** (gateway endp
 aws s3 ls --region us-east-1 --cli-connect-timeout 5 --cli-read-timeout 5
 ```
 
-Result: `menniboe-cdn-lab-xyz-01` returned instantly from an instance with no IGW and no NAT. `Last login … from 10.1.0.61` is the EIC Endpoint's private IP. Timestamps differ from the Mac by 5 hours because EC2 shows UTC.
+Result: `farm-cdn-lab-xyz-01` returned instantly from an instance with no IGW and no NAT. `Last login … from 10.1.0.61` is the EIC Endpoint's private IP. Timestamps differ from the Mac by 5 hours because EC2 shows UTC.
 
 ![S3 after endpoint](images/screenshots/28-s3-after-endpoint.png)
 

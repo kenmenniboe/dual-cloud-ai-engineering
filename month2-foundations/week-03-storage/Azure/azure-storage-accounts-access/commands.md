@@ -41,7 +41,7 @@ https://<account>.blob.core.windows.net/<container>/<blob>?<SAS>
 az group exists --name rg-storage-lab
 
 # 2. Storage account gone → no output
-az storage account list --query "[?name=='menniboefarmlab4321'].name" -o tsv
+az storage account list --query "[?name=='farmlab4321'].name" -o tsv
 
 # 3. Lab role gone, Owner still present
 az role assignment list \
@@ -59,7 +59,7 @@ Set variables once (Cloud Shell, Bash):
 ```bash
 RG=rg-storage-lab
 LOC=eastus
-SA=menniboefarmlab4321          # must be globally unique
+SA=farmlab4321          # must be globally unique
 CT=pond-photos
 BLOB=pond1/2026-12-04.jpg
 ME=$(az ad signed-in-user show --query id -o tsv)

@@ -1,4 +1,4 @@
-# Notes: Containers on AWS (ECS, Fargate, ECR, EKS): Menniboe Farm Lab
+# Notes: Containers on AWS (ECS, Fargate, ECR, EKS): Farm Lab
 
 > [!NOTE]
 > **AWS SAA-C03: containers section.** Lab on **Oct 8** (Phase 1, Fargate) and **Oct 10, 2026** (Phase 2, EC2 + teardown) in `us-east-1`, default VPC.
@@ -247,11 +247,11 @@
 docker version --format '{{.Server.Version}}'      # 29.8.2
 aws --version                                      # aws-cli/2.34.x
 aws sts get-caller-identity                        # confirms who you are
-mkdir -p ~/labs/menniboe-farm && cd ~/labs/menniboe-farm
+mkdir -p ~/labs/farm && cd ~/labs/farm
 
 export AWS_REGION=us-east-1
 export ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-export REPO=menniboe-farm
+export REPO=farm
 export ECR_URI=$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
 ```
 **Console:** no equivalent. The account ID is shown at the top right of the console under your username.
@@ -272,10 +272,10 @@ server {
     location / {
         default_type text/html;
         return 200 '<html><body style="font-family:sans-serif;text-align:center;margin-top:60px">
-<h1>Menniboe Farm</h1>
+<h1>The farm</h1>
 <p>Served by container: <b>$hostname</b></p>
 <p>Container IP: <b>$server_addr</b></p>
-<p>Image: menniboe-farm:1.0</p>
+<p>Image: farm:1.0</p>
 </body></html>';
     }
 }
@@ -300,10 +300,10 @@ docker image inspect $REPO:1.0 --format '{{.Os}}/{{.Architecture}}'   # linux/am
 docker run -d --platform linux/amd64 -p 8080:80 --name farm $REPO:1.0
 sleep 3
 curl -s localhost:8080/health; echo
-curl -s localhost:8080 | grep -E "Menniboe|container|IP"
+curl -s localhost:8080 | grep -E "the farm|container|IP"
 docker rm -f farm
 ```
-**Console (Docker Desktop):** Images → `menniboe-farm:1.0` → ▶ Run → Optional settings → host port `8080` → Run. Then open `http://localhost:8080`.
+**Console (Docker Desktop):** Images → `farm:1.0` → ▶ Run → Optional settings → host port `8080` → Run. Then open `http://localhost:8080`.
 
 ![Docker Desktop image](screenshots/02-docker-desktop-image-1.0.png)
 
@@ -335,7 +335,7 @@ docker push $ECR_URI/$REPO:1.0
 ```
 **Console**
 1. **ECR → Private registry → Repositories → Create repository**.
-2. Visibility **Private**; name `menniboe-farm`; tag immutability **Mutable**; encryption **AES-256**.
+2. Visibility **Private**; name `farm`; tag immutability **Mutable**; encryption **AES-256**.
 3. Image scanning: **Scan on push** on (in the console it's set under *Features & Settings → Scanning* at registry level).
 4. Click **Create**.
 5. Select the repo → **View push commands** and run the 4 commands it shows. **Add `--platform linux/amd64` to the build command.**
@@ -362,14 +362,14 @@ RUN apk upgrade --no-cache
 COPY default.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80
 EOF
-sed -i '' 's/menniboe-farm:1.0/menniboe-farm:1.1/' default.conf
+sed -i '' 's/farm:1.0/farm:1.1/' default.conf
 
 docker build --platform linux/amd64 -t $REPO:1.1 -t $ECR_URI/$REPO:1.1 .
 docker push $ECR_URI/$REPO:1.1
 aws ecr describe-image-scan-findings --repository-name $REPO --image-id imageTag=1.1 \
   --query 'imageScanFindings.findingSeverityCounts'      # → {} (0 findings)
 ```
-**Console:** ECR → `menniboe-farm` → **Images** → click the tag → **Vulnerabilities** tab (severity counts and CVE list). Use **Scan** to rescan.
+**Console:** ECR → `farm` → **Images** → click the tag → **Vulnerabilities** tab (severity counts and CVE list). Use **Scan** to rescan.
 
 ![Build 1.1](screenshots/08-build-1.1-remediated.png)
 ![ECR images 1.0 and 1.1](screenshots/09-ecr-images-1.0-1.1.png)
@@ -405,7 +405,7 @@ aws ecs create-cluster --cluster-name DemoCluster \
 **Console**
 1. **ECS → Task definitions → Create new task definition**.
 2. **Infrastructure requirements:**
-   - Family `menniboe-farm`
+   - Family `farm`
    - Launch type **AWS Fargate** ✔ and **Amazon EC2 instances** ✔ (both, so Phase 2 can reuse it)
    - OS/Arch **Linux/X86_64**
    - Network mode **awsvpc**
@@ -413,30 +413,30 @@ aws ecs create-cluster --cluster-name DemoCluster \
    - Task role: none
    - Task execution role: **ecsTaskExecutionRole** (choose "Create new role" if it doesn't exist)
 3. **Container 1:**
-   - Name `menniboe-farm`
-   - Image URI `<account>.dkr.ecr.us-east-1.amazonaws.com/menniboe-farm:1.1`
+   - Name `farm`
+   - Image URI `<account>.dkr.ecr.us-east-1.amazonaws.com/farm:1.1`
    - Essential **Yes**
    - Port mapping **80 / TCP / http**
-4. **Logging:** **Use log collection** ✔ → Amazon CloudWatch. This auto-creates the `/ecs/menniboe-farm` log group.
+4. **Logging:** **Use log collection** ✔ → Amazon CloudWatch. This auto-creates the `/ecs/farm` log group.
 5. Click **Create**.
 
 **CLI**
 ```bash
 cat > taskdef.json <<EOF
 {
-  "family": "menniboe-farm",
+  "family": "farm",
   "requiresCompatibilities": ["FARGATE","EC2"],
   "networkMode": "awsvpc",
   "cpu": "256", "memory": "512",
   "runtimePlatform": {"operatingSystemFamily":"LINUX","cpuArchitecture":"X86_64"},
   "executionRoleArn": "arn:aws:iam::$ACCOUNT_ID:role/ecsTaskExecutionRole",
   "containerDefinitions": [{
-    "name": "menniboe-farm",
+    "name": "farm",
     "image": "$ECR_URI/$REPO:1.1",
     "essential": true,
     "portMappings": [{"containerPort":80,"protocol":"tcp"}],
     "logConfiguration": {"logDriver":"awslogs","options":{
-      "awslogs-group":"/ecs/menniboe-farm","awslogs-region":"$AWS_REGION",
+      "awslogs-group":"/ecs/farm","awslogs-region":"$AWS_REGION",
       "awslogs-stream-prefix":"ecs","awslogs-create-group":"true"}}
   }]
 }
@@ -461,10 +461,10 @@ aws ecs register-task-definition --cli-input-json file://taskdef.json
 export VPC_ID=$(aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query 'Vpcs[0].VpcId' --output text)
 export SUBNETS=$(aws ec2 describe-subnets --filters Name=vpc-id,Values=$VPC_ID \
   Name=availability-zone,Values=us-east-1a,us-east-1b,us-east-1c --query 'Subnets[].SubnetId' --output text)
-export ALB_SG=$(aws ec2 create-security-group --group-name farm-alb-sg --description "Menniboe farm ALB" \
+export ALB_SG=$(aws ec2 create-security-group --group-name farm-alb-sg --description "the farm ALB" \
   --vpc-id $VPC_ID --query GroupId --output text)
 aws ec2 authorize-security-group-ingress --group-id $ALB_SG --protocol tcp --port 80 --cidr 0.0.0.0/0
-export TASK_SG=$(aws ec2 create-security-group --group-name farm-task-sg --description "Menniboe farm tasks" \
+export TASK_SG=$(aws ec2 create-security-group --group-name farm-task-sg --description "the farm tasks" \
   --vpc-id $VPC_ID --query GroupId --output text)
 aws ec2 authorize-security-group-ingress --group-id $TASK_SG --protocol tcp --port 80 --source-group $ALB_SG
 ```
@@ -533,7 +533,7 @@ At this point the ALB returned **503**: the ALB is alive but has **no healthy ta
 
 | Section | Field | Value |
 |---|---|---|
-| Service details | Task definition family / revision | `menniboe-farm` / latest (1) |
+| Service details | Task definition family / revision | `farm` / latest (1) |
 | | Service name | `farm-svc` |
 | Environment | Compute options | **Capacity provider strategy** → Use custom → **FARGATE**, base 0, weight 1 |
 | | Platform version | LATEST |
@@ -547,7 +547,7 @@ At this point the ALB returned **503**: the ALB is alive but has **no healthy ta
 | | Security group | **farm-task-sg** only |
 | | Public IP | **Turned on** (default subnets have no NAT; needed to pull from ECR) |
 | Load balancing | Type | Application Load Balancer → **Use existing** `farm-alb` |
-| | Container | `menniboe-farm 80:80` |
+| | Container | `farm 80:80` |
 | | Listener | **Use existing** `80:HTTP` |
 | | Target group | **Use existing** `farm-tg` |
 | Service auto scaling | (do later in Step 14) | — |
@@ -566,10 +566,10 @@ At this point the ALB returned **503**: the ALB is alive but has **no healthy ta
 **CLI**
 ```bash
 aws ecs create-service --cluster DemoCluster --service-name farm-svc \
-  --task-definition menniboe-farm:1 --desired-count 3 \
+  --task-definition farm:1 --desired-count 3 \
   --capacity-provider-strategy capacityProvider=FARGATE,base=0,weight=1 \
   --network-configuration "awsvpcConfiguration={subnets=[$(echo $SUBNETS | tr ' ' ',')],securityGroups=[$TASK_SG],assignPublicIp=ENABLED}" \
-  --load-balancers targetGroupArn=$TG_ARN,containerName=menniboe-farm,containerPort=80 \
+  --load-balancers targetGroupArn=$TG_ARN,containerName=farm,containerPort=80 \
   --health-check-grace-period-seconds 30 \
   --deployment-configuration "minimumHealthyPercent=100,maximumPercent=200,deploymentCircuitBreaker={enable=true,rollback=true}"
 ```
@@ -878,7 +878,7 @@ aws ec2 create-launch-template --launch-template-name farm-ecs-lt \
 | 3. Integrations | **No load balancer** (the ALB targets *task ENIs*, not instances); health checks **EC2**, grace 300 s; VPC Lattice none; ARC zonal shift off |
 | 4. Group size | Desired **0**, Min **0**, Max **3**; **No scaling policies**; maintenance **No policy**; scale-in protection **off**; group metrics **on**; default warmup off; deletion protection None |
 | 5. Notifications | Skip |
-| 6. Tags | `Project = menniboe-farm-lab`, tag new instances ✔ |
+| 6. Tags | `Project = farm-lab`, tag new instances ✔ |
 | 7. Review | Check all of the above → **Create** |
 
 > [!IMPORTANT]
@@ -899,7 +899,7 @@ aws autoscaling create-auto-scaling-group --auto-scaling-group-name farm-ecs-asg
   --launch-template LaunchTemplateName=farm-ecs-lt,Version='$Default' \
   --min-size 0 --max-size 3 --desired-capacity 0 \
   --vpc-zone-identifier "$(echo $SUBNETS | tr ' ' ',')" \
-  --tags Key=Project,Value=menniboe-farm-lab,PropagateAtLaunch=true
+  --tags Key=Project,Value=farm-lab,PropagateAtLaunch=true
 ```
 
 ---
@@ -917,7 +917,7 @@ aws autoscaling create-auto-scaling-group --auto-scaling-group-name farm-ecs-asg
 | Managed scaling | ✔ on |
 | Scale-in protection (managed termination protection) | ☐ off (would need ASG scale-in protection) |
 | Target capacity % | **100** |
-| Tags | `Project = menniboe-farm-lab` |
+| Tags | `Project = farm-lab` |
 
 > [!WARNING]
 > **Error: the name field said `farm-ecs-asg`**, the same as the ASG. It would work, but it causes confusion at teardown. **Fix:** give it a distinct name (`farm-ecs-cp`).
@@ -940,9 +940,9 @@ Behind the scenes, ECS added an **`ECSManagedAutoScalingPolicy-…`** target-tra
 
 ## Step 25: Check task definition compatibility
 
-ECS → Task definitions → `menniboe-farm:1` → Overview → **App environment: `EC2, Fargate`** ✔. We can reuse it with no new revision.
+ECS → Task definitions → `farm:1` → Overview → **App environment: `EC2, Fargate`** ✔. We can reuse it with no new revision.
 ```bash
-aws ecs describe-task-definition --task-definition menniboe-farm:1 --query 'taskDefinition.compatibilities'
+aws ecs describe-task-definition --task-definition farm:1 --query 'taskDefinition.compatibilities'
 ```
 
 ---
@@ -953,14 +953,14 @@ aws ecs describe-task-definition --task-definition menniboe-farm:1 --query 'task
 
 | Section | Field | Value |
 |---|---|---|
-| Service details | Family / revision / name | `menniboe-farm` / 1 / `farm-svc-ec2` |
+| Service details | Family / revision / name | `farm` / 1 / `farm-svc-ec2` |
 | Environment | Compute | Capacity provider strategy → **Use custom** → **farm-ecs-cp**, base 0, weight 1 (the "Amazon EC2" badge appears) |
 | Deployment | Replica, desired **3**, AZ rebalancing on, grace **60**, rolling **100 / 200**, circuit breaker defaults | |
 | Task placement | AZ balanced spread (default) | |
 | Networking | Subnets 1a/1b/1c; **security group farm-task-sg ⚠️ (remove `default`)**; public IP not available on EC2 | |
-| Load balancing | ALB → existing `farm-alb`; container `menniboe-farm 80:80`; **listener: Use an existing listener → 80:HTTP**; target group existing `farm-tg` | |
+| Load balancing | ALB → existing `farm-alb`; container `farm 80:80`; **listener: Use an existing listener → 80:HTTP**; target group existing `farm-tg` | |
 | Auto scaling | off | |
-| Tags | `Project = menniboe-farm-lab` | |
+| Tags | `Project = farm-lab` | |
 
 > [!WARNING]
 > **Error caught: the Listener was set to "Create new listener" on port 80.** farm-alb already has an HTTP:80 listener, so this fails with **DuplicateListener**.
@@ -979,10 +979,10 @@ aws ecs describe-task-definition --task-definition menniboe-farm:1 --query 'task
 **CLI** (the correct version)
 ```bash
 aws ecs create-service --cluster DemoCluster --service-name farm-svc-ec2 \
-  --task-definition menniboe-farm:1 --desired-count 3 \
+  --task-definition farm:1 --desired-count 3 \
   --capacity-provider-strategy capacityProvider=farm-ecs-cp,base=0,weight=1 \
   --network-configuration "awsvpcConfiguration={subnets=[$(echo $SUBNETS | tr ' ' ',')],securityGroups=[$TASK_SG]}" \
-  --load-balancers targetGroupArn=$TG_ARN,containerName=menniboe-farm,containerPort=80 \
+  --load-balancers targetGroupArn=$TG_ARN,containerName=farm,containerPort=80 \
   --health-check-grace-period-seconds 60 \
   --placement-strategy type=spread,field=attribute:ecs.availability-zone
 ```
@@ -1127,10 +1127,10 @@ The browser round-robins across the 3 **task ENI IPs**, not the instances' IPs. 
 | T6 | ALB (+listener), target group | EC2 → Load Balancers → **Actions → Delete**; Target Groups → **Delete** | `delete-load-balancer` + `wait load-balancers-deleted`; `delete-target-group` | TG only after the listener is gone |
 | T7 | `farm-task-sg`, `farm-alb-sg` | EC2 → Security Groups → select → **Delete** (task SG first) | `delete-security-group` ×2 | The task SG references the ALB SG; a leftover ENI causes DependencyViolation |
 | T8 | Rule `farm-task-stopped`, topic `farm-task-alerts` | EventBridge → Rules → **Delete**; SNS → Topics → **Delete** | `remove-targets` → `delete-rule`; `sns delete-topic` | Targets must be removed first (the console does it for you) |
-| T9 | ECR repo, `/ecs/menniboe-farm` logs | ECR → repo → **Delete** (type `delete`); CloudWatch → Log groups → **Delete** | `ecr delete-repository --force`; `logs delete-log-group` | Log groups default to **Never expire** |
+| T9 | ECR repo, `/ecs/farm` logs | ECR → repo → **Delete** (type `delete`); CloudWatch → Log groups → **Delete** | `ecr delete-repository --force`; `logs delete-log-group` | Log groups default to **Never expire** |
 | T10 | `ecsInstanceRole` + instance profile | IAM → Roles → **Delete** (the console removes the profile too) | `remove-role-from-instance-profile` → `delete-instance-profile` → `detach-role-policy` → `delete-role` | Order matters in the CLI |
 | T11 | `Amazon_EventBridge_Invoke_Sns_*` + its policy | IAM → Roles → Delete; IAM → Policies → filter "Customer managed" → Delete | detach → `delete-role` → `delete-policy` | The customer-managed policy would otherwise be orphaned |
-| T12 | Final sweep | Billing → Cost Explorer next day; Resource Groups → Tag Editor (`Project=menniboe-farm-lab`) | 10 `describe`/`list` checks; every one empty ✔ | Watch for orphaned EIPs and stopped instances |
+| T12 | Final sweep | Billing → Cost Explorer next day; Resource Groups → Tag Editor (`Project=farm-lab`) | 10 `describe`/`list` checks; every one empty ✔ | Watch for orphaned EIPs and stopped instances |
 | T13 | Local images | Docker Desktop → Images → select → Delete | `docker rmi -f`, `docker logout`, `docker image prune -f` | Keep `Dockerfile` and `default.conf` for GitHub |
 
 **Kept on purpose:**

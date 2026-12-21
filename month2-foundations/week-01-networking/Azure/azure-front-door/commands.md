@@ -25,8 +25,8 @@ for i in 1 2 3 4 5 6; do curl -s https://<your-endpoint>.z01.azurefd.net/ -H "Co
 ```
 
 Replace `<your-endpoint>` with your Front Door endpoint hostname (e.g.
-`menniboe-endpoint-xxxxxxxx.z01.azurefd.net`) and `<yourprefix>` with your app name
-prefix (e.g. `menniboe`).
+`farm-endpoint-xxxxxxxx.z01.azurefd.net`) and `<yourprefix>` with your app name
+prefix (e.g. `farm`).
 
 Result this session: 6 requests → `app01, app02, app01, app01, app01, app02` — a
 4:2 split, confirming both origins are receiving traffic under equal weight.

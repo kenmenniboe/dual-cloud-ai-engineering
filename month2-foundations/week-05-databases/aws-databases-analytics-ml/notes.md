@@ -1,6 +1,6 @@
 # AWS Databases, Data and Analytics, and Machine Learning: Reference Guide
 
-AWS Solutions Architect Associate (SAA-C03), Stephane Maarek course Sections 21–23. Running theme: **Menniboe Farm**, a farm business that grows into a regional co-op. Two hands-on labs: a DynamoDB orders table, and a serverless data lake with S3, Glue and Athena.
+AWS Solutions Architect Associate (SAA-C03), Stephane Maarek course Sections 21–23. Running theme: **the farm**, a farm business that grows into a regional co-op. Two hands-on labs: a DynamoDB orders table, and a serverless data lake with S3, Glue and Athena.
 
 ---
 
@@ -49,11 +49,11 @@ AWS Solutions Architect Associate (SAA-C03), Stephane Maarek course Sections 21�
 
 ## Day architecture overview
 
-![Menniboe Farm platform: purpose-built databases, data lake and ML](images/diagrams/00-day2-overview.svg)
+![the farm platform: purpose-built databases, data lake and ML](images/diagrams/00-day2-overview.svg)
 
 One business, many data jobs, each handled by the engine built for it. AWS calls this **polyglot persistence**:
 
-| Layer | Service | Job at Menniboe Farm |
+| Layer | Service | Job at the farm |
 |---|---|---|
 | Operational | Aurora | Orders and payments (transactions) |
 | Operational | DynamoDB | Shopping carts and sessions (massive scale, flexible schema) |
@@ -108,7 +108,7 @@ AWS offers **purpose-built databases**, each tuned for one access pattern. Choos
 
 ### Real-world example
 
-Menniboe Farm wants "customers who bought heirloom tomatoes also bought…", following customer → purchase → product relationships several hops deep with low latency. A relational database needs one more JOIN for every hop. A graph database (**Neptune**) stores the relationships directly, so it fits.
+The farm wants "customers who bought heirloom tomatoes also bought…", following customer → purchase → product relationships several hops deep with low latency. A relational database needs one more JOIN for every hop. A graph database (**Neptune**) stores the relationships directly, so it fits.
 
 > [!TIP]
 > **Exam clues:** "millisecond latency, millions of requests per second, flexible schema" → **DynamoDB**. "Social network, recommendations graph, fraud rings, knowledge graph, multiple hops" → **Neptune**.
@@ -671,7 +671,7 @@ Grower photo uploads are labeled and moderated by **Rekognition**, and borderlin
 
 - A caller says "schedule a pickup." **Connect** answers the call, **Lex** finds the intent, and **Lambda** books it in the CRM.
 - The recordings go through **Transcribe** with PII redaction, and **Comprehend** scores the sentiment.
-- **Polly** reads farm announcements, with a lexicon so "Menniboe" is pronounced correctly.
+- **Polly** reads farm announcements, with a lexicon so "the farm" is pronounced correctly.
 - Staff ask **Kendra** policy questions and get answers from internal PDFs.
 
 ---
@@ -721,7 +721,7 @@ The co-op's data scientist trains a **crop-yield forecasting** model in SageMake
 | Item | Value |
 |---|---|
 | Region | us-east-1 (N. Virginia) |
-| Table | `menniboe-farm-orders` |
+| Table | `farm-orders` |
 | Cost | On-demand with 3 items: pennies at most |
 | Tags | `Project` = `SAA-Day2` |
 
@@ -743,7 +743,7 @@ The co-op's data scientist trains a **crop-yield forecasting** model in SageMake
 
 | Section | Field | Value |
 |---|---|---|
-| Table details | Table name | `menniboe-farm-orders` |
+| Table details | Table name | `farm-orders` |
 | Table details | Partition key | `customerId` (String) |
 | Table details | Sort key | `orderDate` (String) |
 | Table settings | | **Customize settings** |
@@ -827,7 +827,7 @@ Click **Create table**.
 | Field | Value |
 |---|---|
 | Mode | **Query** |
-| Table or index | Table - menniboe-farm-orders |
+| Table or index | Table - farm-orders |
 | Partition key `customerId` | `C001` |
 | Sort key `orderDate` | **Begins with** `2026-10` |
 | Sort descending | Unchecked |
@@ -921,7 +921,7 @@ Click **Run preview**, then **Turn on TTL**.
 
 **Why this step:** the lab is proven. Deleting lab resources keeps the account clean.
 
-**Console:** Tables → select `menniboe-farm-orders` → **Actions** → **Delete table**
+**Console:** Tables → select `farm-orders` → **Actions** → **Delete table**
 
 | Option | Value |
 |---|---|
@@ -934,7 +934,7 @@ Click **Run preview**, then **Turn on TTL**.
 **Verify:**
 
 ```bash
-aws dynamodb describe-table --table-name menniboe-farm-orders
+aws dynamodb describe-table --table-name farm-orders
 # Expected: ResourceNotFoundException ... Requested resource not found
 ```
 
@@ -957,10 +957,10 @@ aws dynamodb describe-table --table-name menniboe-farm-orders
 | Item | Value |
 |---|---|
 | Region | us-east-1 |
-| Data bucket | `menniboe-sales-lake-lab` |
-| Results bucket | `menniboe-athena-results-lab` |
-| Glue database / table | `menniboe_sales_db` / `sales` |
-| Crawler / IAM role | `menniboe-sales-crawler` / `AWSGlueServiceRole-menniboe` |
+| Data bucket | `farm-sales-lake-lab` |
+| Results bucket | `farm-athena-results-lab` |
+| Glue database / table | `farm_sales_db` / `sales` |
+| Crawler / IAM role | `farm-sales-crawler` / `AWSGlueServiceRole-farm` |
 | Athena workgroup | `primary` |
 | Tags | `Project` = `SAA-Day2` |
 | Cost | A few cents (crawler about 0.04 DPU-hours; Athena 10 MB minimum per query) |
@@ -976,7 +976,7 @@ aws dynamodb describe-table --table-name menniboe-farm-orders
 | Section | Value |
 |---|---|
 | Bucket type | General purpose |
-| Bucket name | `menniboe-sales-lake-lab`, then `menniboe-athena-results-lab` (names are global; add a unique suffix if taken) |
+| Bucket name | `farm-sales-lake-lab`, then `farm-athena-results-lab` (names are global; add a unique suffix if taken) |
 | Object Ownership | ACLs disabled (recommended) |
 | Block Public Access | Block all public access: **checked** |
 | Bucket Versioning | Disable |
@@ -1008,7 +1008,7 @@ order_id,product,quantity,price
 1003,sweet corn,12,1.50
 ```
 
-**Console:** open `menniboe-sales-lake-lab`, then:
+**Console:** open `farm-sales-lake-lab`, then:
 
 1. **Create folder** → `sales`.
 2. Inside it, create `year=2026`.
@@ -1022,7 +1022,7 @@ order_id,product,quantity,price
 **Result:**
 
 ```
-$ aws s3 ls s3://menniboe-sales-lake-lab/ --recursive
+$ aws s3 ls s3://farm-sales-lake-lab/ --recursive
 2026-10-21 23:12:55          0 sales/
 2026-10-21 23:13:41          0 sales/year=2026/
 2026-10-21 23:14:24          0 sales/year=2026/month=09/
@@ -1045,7 +1045,7 @@ $ aws s3 ls s3://menniboe-sales-lake-lab/ --recursive
 | Field | Value |
 |---|---|
 | Database type | **Glue Database** |
-| Name | `menniboe_sales_db` |
+| Name | `farm_sales_db` |
 | Description | `Day 2 farm sales data lake` |
 | Location | Leave blank |
 
@@ -1070,7 +1070,7 @@ $ aws s3 ls s3://menniboe-sales-lake-lab/ --recursive
 
 | Field | Value |
 |---|---|
-| Name | `menniboe-sales-crawler` |
+| Name | `farm-sales-crawler` |
 | Description | `Catalogs partitioned sales CSVs` |
 | Tags | `Project` = `SAA-Day2` |
 
@@ -1080,7 +1080,7 @@ $ aws s3 ls s3://menniboe-sales-lake-lab/ --recursive
 |---|---|
 | Is your data already mapped to Glue tables? | Not yet |
 | Data source | S3, in this account |
-| S3 path | `s3://menniboe-sales-lake-lab/sales/` |
+| S3 path | `s3://farm-sales-lake-lab/sales/` |
 | Subsequent crawler runs | Crawl all sub-folders |
 | Custom classifiers | None |
 
@@ -1088,7 +1088,7 @@ $ aws s3 ls s3://menniboe-sales-lake-lab/ --recursive
 
 | Field | Value |
 |---|---|
-| IAM role | **Create new IAM role** → `AWSGlueServiceRole-menniboe` |
+| IAM role | **Create new IAM role** → `AWSGlueServiceRole-farm` |
 | Lake Formation configuration | Unchecked |
 | Security configuration | Blank |
 
@@ -1098,7 +1098,7 @@ The console attaches the AWS managed `AWSGlueServiceRole` policy and creates a c
 
 | Field | Value |
 |---|---|
-| Target database | `menniboe_sales_db` |
+| Target database | `farm_sales_db` |
 | Table name prefix / max tables | Blank |
 | Advanced options | Defaults (update the table definition on schema change; mark the table deprecated on deleted objects) |
 | Schedule | On demand |
@@ -1108,8 +1108,8 @@ The console attaches the AWS managed `AWSGlueServiceRole` policy and creates a c
 ![Review with wrong path](images/screenshots/lab2-04-crawler-review-wrong-path.png)
 
 > [!WARNING]
-> **Error caught at review: the data source pointed at the bucket root** (`s3://menniboe-sales-lake-lab`) instead of `…/sales/`. Crawling the root would make `sales/` an extra partition level, likely creating a table named after the bucket with a `partition_0` column.
-> **Fix:** Edit Step 2 and set the path to `s3://menniboe-sales-lake-lab/sales/`. When using **Browse S3**, open the bucket and select the `sales/` folder.
+> **Error caught at review: the data source pointed at the bucket root** (`s3://farm-sales-lake-lab`) instead of `…/sales/`. Crawling the root would make `sales/` an extra partition level, likely creating a table named after the bucket with a `partition_0` column.
+> **Fix:** Edit Step 2 and set the path to `s3://farm-sales-lake-lab/sales/`. When using **Browse S3**, open the bucket and select the `sales/` folder.
 
 ![Review fixed](images/screenshots/lab2-05-crawler-review-fixed.png)
 
@@ -1147,7 +1147,7 @@ AWS Glue → **Data Catalog** → **Tables** → `sales`
 
 **Why this step:** Athena refuses to run queries until it knows where in S3 to write the results.
 
-**Console:** Athena → **Query editor**. The left panel already shows `AwsDataCatalog` → `menniboe_sales_db` → `sales (Partitioned)`, read from Glue.
+**Console:** Athena → **Query editor**. The left panel already shows `AwsDataCatalog` → `farm_sales_db` → `sales (Partitioned)`, read from Glue.
 
 ![Athena needs a result location](images/screenshots/lab2-09-athena-editor-needs-location.png)
 
@@ -1162,7 +1162,7 @@ AWS Glue → **Data Catalog** → **Tables** → `sales`
 | Field | Value |
 |---|---|
 | Management of query results | **Customer managed** |
-| Location of query result | `s3://menniboe-athena-results-lab/` |
+| Location of query result | `s3://farm-athena-results-lab/` |
 | Expected bucket owner | Blank |
 | Assign bucket owner full control | Unchecked |
 | Encrypt query results | Unchecked (the bucket's SSE-S3 default still applies) |
@@ -1219,7 +1219,7 @@ The filtered query scanned **half the data**. With 60 monthly folders, filtering
 **October revenue:** heirloom tomatoes $22.50, sweet corn $18.00, organic peppers $9.00.
 
 > [!TIP]
-> To query in Athena from the Glue console, use the `sales` table's **Table data** link. It opens Athena with `SELECT * FROM "menniboe_sales_db"."sales" limit 10;` filled in.
+> To query in Athena from the Glue console, use the `sales` table's **Table data** link. It opens Athena with `SELECT * FROM "farm_sales_db"."sales" limit 10;` filled in.
 
 ---
 
@@ -1245,11 +1245,11 @@ The filtered query scanned **half the data**. With 60 monthly folders, filtering
 
 | Order | Resource | Console path |
 |---|---|---|
-| 1 | Crawler `menniboe-sales-crawler` | Glue → Crawlers → Action → Delete crawler |
-| 2 | Database `menniboe_sales_db` (deletes the `sales` table; S3 data untouched) | Glue → Databases → Delete |
+| 1 | Crawler `farm-sales-crawler` | Glue → Crawlers → Action → Delete crawler |
+| 2 | Database `farm_sales_db` (deletes the `sales` table; S3 data untouched) | Glue → Databases → Delete |
 | 3 | Both buckets | S3 → **Empty** (`permanently delete`) → **Delete** (type the bucket name) |
-| 4 | IAM role `AWSGlueServiceRole-menniboe` | IAM → Roles → Delete |
-| 5 | The leftover customer-managed S3 policy (`AWSGlueServiceRole-menniboe-EZCRC-s3Policy`) | IAM → Policies → Customer managed → Delete |
+| 4 | IAM role `AWSGlueServiceRole-farm` | IAM → Roles → Delete |
+| 5 | The leftover customer-managed S3 policy (`AWSGlueServiceRole-farm-EZCRC-s3Policy`) | IAM → Policies → Customer managed → Delete |
 
 > [!IMPORTANT]
 > **Deleting a role doesn't delete the customer-managed policies a console wizard created for it.** Find them with IAM → Policies → Filter: **Customer managed** (attached to nothing).
@@ -1260,11 +1260,11 @@ The filtered query scanned **half the data**. With 60 monthly folders, filtering
 ### Verify with the CLI
 
 ```bash
-aws s3 ls | grep menniboe                                        # no output
-aws glue get-crawler --name menniboe-sales-crawler               # EntityNotFoundException
-aws glue get-database --name menniboe_sales_db                   # EntityNotFoundException
-aws dynamodb describe-table --table-name menniboe-farm-orders    # ResourceNotFoundException
-aws iam get-role --role-name AWSGlueServiceRole-menniboe         # NoSuchEntity
+aws s3 ls | grep farm                                        # no output
+aws glue get-crawler --name farm-sales-crawler               # EntityNotFoundException
+aws glue get-database --name farm_sales_db                   # EntityNotFoundException
+aws dynamodb describe-table --table-name farm-orders    # ResourceNotFoundException
+aws iam get-role --role-name AWSGlueServiceRole-farm         # NoSuchEntity
 ```
 
 A "not found" error is AWS confirming the resource is gone.
@@ -1304,7 +1304,7 @@ The CLI cleanup scripts are in [commands.md](commands.md#iam-cleanup). Two shell
 | 2 | Lab 1 Step 2 | `Ln 2, Col 1 — Syntax error` | Three JSON objects in one Create item editor | One item per Create item (bulk: `BatchWriteItem` or S3 import) |
 | 3 | Lab 1 Step 3 | Items "disappear" after a Scan | The results list shows only returned items | Run a plain Scan; nothing was deleted |
 | 4 | Lab 1 Step 4 | TTL preview showed a different epoch value | The placeholder was pasted instead of the CloudShell output | Check pasted values against your own output |
-| 5 | Lab 2 Step 4 | Crawler source was the bucket root | Wrong folder picked in Browse S3 | Set the path to `s3://menniboe-sales-lake-lab/sales/` |
+| 5 | Lab 2 Step 4 | Crawler source was the bucket root | Wrong folder picked in Browse S3 | Set the path to `s3://farm-sales-lake-lab/sales/` |
 | 6 | Lab 2 Step 6 | Queries attempted from the Glue page | Glue catalogs data; Athena queries it | Use Athena, or Glue's **Table data** link |
 | 7 | Lab 2 Step 5 | Result location reset to "-" | Query settings are a browser-session override | Set the location on the **workgroup** |
 | 8 | Lab 2 Step 8 | `ValidationError … roleName is invalid` | Zsh doesn't word-split `$ROLES` | Pipe to `while read -r` |

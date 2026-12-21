@@ -1,4 +1,4 @@
-# Containers on AWS: ECS on Fargate and on EC2 (Menniboe Farm)
+# Containers on AWS: ECS on Fargate and on EC2 (the farm)
 
 **Track:** AWS Solutions Architect Associate (SAA-C03): containers section (ECS, Fargate, ECR, EKS)
 **Dates:** Oct 8 & Oct 10, 2026 · **Region:** us-east-1 · **Status:** ✅ completed and fully torn down

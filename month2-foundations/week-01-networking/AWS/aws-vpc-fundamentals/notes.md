@@ -1,6 +1,6 @@
 # AWS VPC Fundamentals: CIDR to NACLs and Security Groups
 
-AWS SAA-C03, Section 27 (VPC Part 1). A reference guide covering every concept and a full console redo of three hands-on labs, built in `us-east-1` using Menniboe Farm (a farm co-op with an online store and orders system) as the running example.
+AWS SAA-C03, Section 27 (VPC Part 1). A reference guide covering every concept and a full console redo of three hands-on labs, built in `us-east-1` using the farm (a farm co-op with an online store and orders system) as the running example.
 
 ![Day 5 lab network](images/diagrams/architecture.svg)
 
@@ -100,7 +100,7 @@ AWS SAA-C03, Section 27 (VPC Part 1). A reference guide covering every concept a
 > [!TIP]
 > Exam clues: "allow only the admin's laptop" → `x.x.x.x/32`. "Allow from anywhere" → `0.0.0.0/0`.
 
-**Menniboe Farm:** the farm VPC uses `10.0.0.0/16`; the farmhouse office router uses `192.168.1.0/24`, so they never clash when a VPN is added later.
+**The farm:** the farm VPC uses `10.0.0.0/16`; the farmhouse office router uses `192.168.1.0/24`, so they never clash when a VPN is added later.
 
 ### Module 2 Default VPC
 
@@ -269,7 +269,7 @@ AWS SAA-C03, Section 27 (VPC Part 1). A reference guide covering every concept a
 > [!TIP]
 > Exam clues: "outbound internet, HA, least ops" → **NAT gateway in each AZ**. "AZ failed, other AZ lost internet" → they shared one NAT gateway.
 
-**Menniboe Farm:** orders servers in both AZs pull payment-SDK updates through their own AZ's NAT gateway.
+**The farm:** orders servers in both AZs pull payment-SDK updates through their own AZ's NAT gateway.
 
 ---
 
@@ -297,7 +297,7 @@ AWS SAA-C03, Section 27 (VPC Part 1). A reference guide covering every concept a
 > [!TIP]
 > Exam clues: "block one malicious IP" → **NACL DENY** (SGs can't deny). "Inbound allowed in NACL but no response" → missing **ephemeral ports** outbound. "Rule 100 ALLOW all, rule 200 DENY an IP" → the IP is **allowed**.
 
-**Menniboe Farm:** a bot scrapes the price list from one IP → NACL rule **90 DENY** that `/32`, before rule 100 ALLOW 443.
+**The farm:** a bot scrapes the price list from one IP → NACL rule **90 DENY** that `/32`, before rule 100 ALLOW 443.
 
 ---
 
@@ -305,7 +305,7 @@ AWS SAA-C03, Section 27 (VPC Part 1). A reference guide covering every concept a
 
 ![Lab 1 overview](images/diagrams/lab1-overview.svg)
 
-**What we build:** `menniboe-vpc` by hand (VPC only, no wizard), one public and one private subnet, an Internet Gateway, two route tables, two security groups, a bastion and a private app server.
+**What we build:** `farm-vpc` by hand (VPC only, no wizard), one public and one private subnet, an Internet Gateway, two route tables, two security groups, a bastion and a private app server.
 
 **What it proves:** a subnet is public only because of its route table; the private server has no internet path; SG-to-SG trust lets you reach it only through the bastion.
 
@@ -313,18 +313,18 @@ AWS SAA-C03, Section 27 (VPC Part 1). A reference guide covering every concept a
 
 | Resource | Name | ID / value |
 |---|---|---|
-| VPC | `menniboe-vpc` | `vpc-07b4089d20fdd22ec`, `10.0.0.0/16` |
-| Public subnet | `menniboe-public-1a` | `subnet-034f805ec714828ca`, `10.0.1.0/24`, us-east-1a |
-| Private subnet | `menniboe-private-1b` | `subnet-04a5f9947ebaae2d8`, `10.0.2.0/24`, us-east-1b |
-| Internet Gateway | `menniboe-internet-GW` | `igw-0f18b6b30dc64c179` |
-| Main route table | `Menniboe-main-RT` | `rtb-06ae95ac38122d59b` (local only, no subnets) |
-| Public route table | `menniboe-public-rt` | `rtb-0b6c682a94d7ed294` |
-| Private route table | `menniboe-private-rt` | `rtb-08e18a12618eadd15` |
-| Bastion SG | `menniboe-bastion-sg` | `sg-00ffd0a6c85d4ed6a` |
-| App SG | `menniboe-apposg` | `sg-0d0fcba2bf5cb4a7a` |
+| VPC | `farm-vpc` | `vpc-07b4089d20fdd22ec`, `10.0.0.0/16` |
+| Public subnet | `farm-public-1a` | `subnet-034f805ec714828ca`, `10.0.1.0/24`, us-east-1a |
+| Private subnet | `farm-private-1b` | `subnet-04a5f9947ebaae2d8`, `10.0.2.0/24`, us-east-1b |
+| Internet Gateway | `farm-internet-GW` | `igw-0f18b6b30dc64c179` |
+| Main route table | `Farm-main-RT` | `rtb-06ae95ac38122d59b` (local only, no subnets) |
+| Public route table | `farm-public-rt` | `rtb-0b6c682a94d7ed294` |
+| Private route table | `farm-private-rt` | `rtb-08e18a12618eadd15` |
+| Bastion SG | `farm-bastion-sg` | `sg-00ffd0a6c85d4ed6a` |
+| App SG | `farm-apposg` | `sg-0d0fcba2bf5cb4a7a` |
 | Key pair | `MSuccess` | RSA, `.pem` |
-| Bastion | `menniboe-bastion` | `i-0bf24178279c145ea`, `10.0.1.218` + public IP |
-| App server | `menniboe-app` | `i-0567eb8b4ed0d33c2`, `10.0.2.119` |
+| Bastion | `farm-bastion` | `i-0bf24178279c145ea`, `10.0.1.218` + public IP |
+| App server | `farm-app` | `i-0567eb8b4ed0d33c2`, `10.0.2.119` |
 
 ### Step 1 Create the VPC
 
@@ -335,7 +335,7 @@ AWS SAA-C03, Section 27 (VPC Part 1). A reference guide covering every concept a
 | Field | Value |
 |---|---|
 | Resources to create | VPC only |
-| Name tag | `menniboe-vpc` |
+| Name tag | `farm-vpc` |
 | IPv4 CIDR block | IPv4 CIDR manual input |
 | IPv4 CIDR | `10.0.0.0/16` |
 | IPv6 CIDR block | No IPv6 CIDR block |
@@ -371,8 +371,8 @@ AWS also created a **main route table**, a **default NACL** (allow all) and a **
 
 | Field | Subnet 1 | Subnet 2 |
 |---|---|---|
-| VPC ID | `menniboe-vpc` | `menniboe-vpc` |
-| Subnet name | `menniboe-public-1a` | `menniboe-private-1b` |
+| VPC ID | `farm-vpc` | `farm-vpc` |
+| Subnet name | `farm-public-1a` | `farm-private-1b` |
 | Availability Zone | us-east-1a (`use1-az1`) | us-east-1b (`use1-az2`) |
 | IPv4 VPC CIDR block | `10.0.0.0/16` | `10.0.0.0/16` |
 | IPv4 subnet CIDR block | `10.0.1.0/24` | `10.0.2.0/24` |
@@ -397,7 +397,7 @@ Each subnet showed **251 available IPv4 addresses** (256 − 5 reserved).
 
 **Why this step:** the VPC has no door to the internet yet. A new IGW starts **Detached**.
 
-**Console:** VPC → Internet gateways → Create internet gateway → Name tag `menniboe-internet-GW`
+**Console:** VPC → Internet gateways → Create internet gateway → Name tag `farm-internet-GW`
 
 ![IGW detached](images/screenshots/08-igw-detached.png)
 
@@ -405,7 +405,7 @@ Each subnet showed **251 available IPv4 addresses** (256 − 5 reserved).
 
 **Why this step:** attaching links the IGW to the VPC (checklist item 1). No subnet uses it until a route points to it.
 
-**Console:** Actions → Attach to VPC → `menniboe-vpc` → Attach internet gateway
+**Console:** Actions → Attach to VPC → `farm-vpc` → Attach internet gateway
 
 ![IGW attached](images/screenshots/09-igw-attached.png)
 
@@ -413,7 +413,7 @@ Each subnet showed **251 available IPv4 addresses** (256 − 5 reserved).
 
 **Why this step:** keep the main table private; give the public subnet its own table.
 
-**Console:** VPC → Route tables → Create route table → Name `menniboe-public-rt`, VPC `menniboe-vpc`
+**Console:** VPC → Route tables → Create route table → Name `farm-public-rt`, VPC `farm-vpc`
 
 ![Public route table created](images/screenshots/10-public-rt-created.png)
 
@@ -434,7 +434,7 @@ Each subnet showed **251 available IPv4 addresses** (256 − 5 reserved).
 
 **Why this step:** this is the moment the subnet **becomes public**.
 
-**Console:** Subnet associations → Edit subnet associations → check only `menniboe-public-1a` → Save
+**Console:** Subnet associations → Edit subnet associations → check only `farm-public-1a` → Save
 
 ![Public route table association](images/screenshots/12-public-rt-association.png)
 
@@ -444,7 +444,7 @@ Each subnet showed **251 available IPv4 addresses** (256 − 5 reserved).
 
 **Why this step:** instances also need a public IP (checklist item 3). Only on the public subnet.
 
-**Console:** Subnets → `menniboe-public-1a` → Actions → Edit subnet settings
+**Console:** Subnets → `farm-public-1a` → Actions → Edit subnet settings
 
 | Field | Value |
 |---|---|
@@ -457,7 +457,7 @@ Each subnet showed **251 available IPv4 addresses** (256 − 5 reserved).
 ![Auto-assign form](images/screenshots/13-auto-assign-form.png)
 
 > [!WARNING]
-> **Stale console panel:** after saving, the subnet details still showed the **main** route table. The association had saved; the panel was cached. **Fix:** refresh and check the subnet's **Route table** tab, which showed `menniboe-public-rt`.
+> **Stale console panel:** after saving, the subnet details still showed the **main** route table. The association had saved; the panel was cached. **Fix:** refresh and check the subnet's **Route table** tab, which showed `farm-public-rt`.
 
 ![Auto-assign yes with stale route table](images/screenshots/14-auto-assign-yes-stale-rt.png)
 
@@ -465,15 +465,15 @@ Each subnet showed **251 available IPv4 addresses** (256 − 5 reserved).
 
 **Why this step:** in Lab 2 the private subnet gets a NAT route. Putting it on **main** would leak NAT access to every future unassociated subnet.
 
-**Console:** Create route table → Name `menniboe-private-rt`, VPC `menniboe-vpc` (local route only)
+**Console:** Create route table → Name `farm-private-rt`, VPC `farm-vpc` (local route only)
 
 ![Private route table created](images/screenshots/15-private-rt-created.png)
 
 ### Step 11 Associate the private subnet
 
-**Why this step:** moves `menniboe-private-1b` off main; main stays a bare safety net.
+**Why this step:** moves `farm-private-1b` off main; main stays a bare safety net.
 
-**Console:** Subnet associations → Edit → check only `menniboe-private-1b` → Save
+**Console:** Subnet associations → Edit → check only `farm-private-1b` → Save
 
 ![Private route table routes](images/screenshots/16-private-rt-routes.png)
 
@@ -489,9 +489,9 @@ Each subnet showed **251 available IPv4 addresses** (256 − 5 reserved).
 
 | Field | Value |
 |---|---|
-| Security group name | `menniboe-bastion-sg` |
+| Security group name | `farm-bastion-sg` |
 | Description | `SSH from my IP only` |
-| VPC | `menniboe-vpc` (change from default) |
+| VPC | `farm-vpc` (change from default) |
 | Inbound | SSH, TCP 22, Source **My IP**, description `Admin Laptop` |
 | Outbound | All traffic → `0.0.0.0/0` (default) |
 
@@ -508,15 +508,15 @@ Each subnet showed **251 available IPv4 addresses** (256 − 5 reserved).
 
 | Field | Value |
 |---|---|
-| Security group name | `menniboe-apposg` |
+| Security group name | `farm-apposg` |
 | Description | `SSH and ping from bastion SG only` |
-| VPC | `menniboe-vpc` |
+| VPC | `farm-vpc` |
 | Inbound rule 1 | SSH, TCP 22, Source Custom → `sg-00ffd0a6c85d4ed6a` |
 | Inbound rule 2 | All ICMP - IPv4, Source Custom → `sg-00ffd0a6c85d4ed6a` |
 | Outbound | All traffic (default) |
 
 > [!WARNING]
-> **Error:** the group was created with only the SSH rule. Without ICMP, the ping test would time out and look like a routing problem. **Fix:** Edit inbound rules → add All ICMP - IPv4 from the bastion SG. Also: an SG **name can't be changed** after creation (`menniboe-apposg` kept as is).
+> **Error:** the group was created with only the SSH rule. Without ICMP, the ping test would time out and look like a routing problem. **Fix:** Edit inbound rules → add All ICMP - IPv4 from the bastion SG. Also: an SG **name can't be changed** after creation (`farm-apposg` kept as is).
 
 ![App SG missing ICMP](images/screenshots/20-app-sg-missing-icmp.png)
 
@@ -541,12 +541,12 @@ Permissions must read `-r--------`. (`cat ~/.ssh` fails with "Is a directory": u
 
 | Section | Value |
 |---|---|
-| Name | `menniboe-bastion` |
+| Name | `farm-bastion` |
 | AMI | Amazon Linux 2023, 64-bit (x86) |
 | Instance type | t3.micro |
 | Key pair | `MSuccess` |
-| Network settings → Edit | VPC `menniboe-vpc`, subnet `menniboe-public-1a`, auto-assign public IP Enable |
-| Firewall | Select existing: `menniboe-bastion-sg` |
+| Network settings → Edit | VPC `farm-vpc`, subnet `farm-public-1a`, auto-assign public IP Enable |
+| Firewall | Select existing: `farm-bastion-sg` |
 | Storage | 8 GiB gp3 |
 | Advanced details | Defaults |
 
@@ -574,11 +574,11 @@ The `curl` printed the bastion's **public** IP while the prompt showed `ip-10-0-
 
 | Section | Value |
 |---|---|
-| Name | `menniboe-app` |
+| Name | `farm-app` |
 | AMI / type | Amazon Linux 2023, t3.micro |
 | Key pair | **`MSuccess`** |
-| Network | VPC `menniboe-vpc`, subnet `menniboe-private-1b`, auto-assign public IP **Disable** |
-| Firewall | `menniboe-apposg` |
+| Network | VPC `farm-vpc`, subnet `farm-private-1b`, auto-assign public IP **Disable** |
+| Firewall | `farm-apposg` |
 
 > [!WARNING]
 > **Error:** the first launch showed **Key pair assigned at launch: –**. SSH would fail with `Permission denied (publickey)`. A launch key pair can't be added to a running instance from the console. **Fix:** terminate and relaunch with `MSuccess` selected.
@@ -637,9 +637,9 @@ Result: `[ec2-user@ip-10-0-2-119 ~]$` prompt, then **NO INTERNET PATH** (truly p
 
 | Field | Value |
 |---|---|
-| Name | `menniboe-nat-1a` |
+| Name | `farm-nat-1a` |
 | Availability mode | Zonal |
-| Subnet | `menniboe-public-1a` |
+| Subnet | `farm-public-1a` |
 | Connectivity type | Public |
 | Elastic IP allocation ID | Allocate Elastic IP |
 
@@ -655,7 +655,7 @@ The NAT gateway got its own private IP (`10.0.1.84`) and network interface: it's
 
 | Route table | Destination | Target |
 |---|---|---|
-| `menniboe-private-rt` | `0.0.0.0/0` | `nat-0252caaa5b19a4a5d` |
+| `farm-private-rt` | `0.0.0.0/0` | `nat-0252caaa5b19a4a5d` |
 
 ![Private route table with NAT route](images/screenshots/27-private-rt-nat-route.png)
 
@@ -674,7 +674,7 @@ Result: the **NAT's Elastic IP** (not the bastion's IP, nothing in `10.0.2.x`). 
 
 ### Lab 2 Step 4 Delete the NAT gateway
 
-**Console:** NAT gateways → `menniboe-nat-1a` → Actions → Delete NAT gateway → type `delete`
+**Console:** NAT gateways → `farm-nat-1a` → Actions → Delete NAT gateway → type `delete`
 
 ![NAT deleting](images/screenshots/28-nat-deleting.png)
 
@@ -694,7 +694,7 @@ The bastion's IP isn't listed: auto-assigned public IPs are released with the in
 
 ### Lab 2 Step 6 Remove the blackhole route
 
-**Console:** `menniboe-private-rt` → Routes → Edit routes → Remove the `0.0.0.0/0` row → Save
+**Console:** `farm-private-rt` → Routes → Edit routes → Remove the `0.0.0.0/0` row → Save
 
 ![Private route table cleaned](images/screenshots/31-private-rt-cleaned.png)
 
@@ -738,7 +738,7 @@ curl -s https://checkip.amazonaws.com
 
 ### Lab 3 Step 2 Create the custom NACL
 
-**Console:** VPC → Network ACLs → Create network ACL → Name `menniboe-public-nacl`, VPC `menniboe-vpc`
+**Console:** VPC → Network ACLs → Create network ACL → Name `farm-public-nacl`, VPC `farm-vpc`
 
 ![Custom NACL outbound default](images/screenshots/32-nacl-outbound-default.png)
 
@@ -748,7 +748,7 @@ Only the `*` / All traffic / `0.0.0.0/0` / **Deny** rule in each direction.
 
 ### Lab 3 Step 3 Test A associate the NACL
 
-**Console:** Subnet associations → Edit → check only `menniboe-public-1a` → Save (replaces the default NACL)
+**Console:** Subnet associations → Edit → check only `farm-public-1a` → Save (replaces the default NACL)
 
 ```bash
 ssh -o ConnectTimeout=10 ec2-user@BASTION_IP
@@ -807,9 +807,9 @@ Rule 90 matched first; rule 100 was never reached. Even the open session froze: 
 
 | Column | Shows |
 |---|---|
-| Subnets (2) | `menniboe-public-1a` (us-east-1a), `menniboe-private-1b` (us-east-1b) |
-| Route tables (3) | `menniboe-public-rt` (1 subnet, 2 routes), `menniboe-private-rt` (1 subnet, local only), `Menniboe-main-RT` (no subnets) |
-| Network connections (1) | `menniboe-internet-GW`: "Internet routes to 1 public subnet, 0 private subnets route to the Internet" |
+| Subnets (2) | `farm-public-1a` (us-east-1a), `farm-private-1b` (us-east-1b) |
+| Route tables (3) | `farm-public-rt` (1 subnet, 2 routes), `farm-private-rt` (1 subnet, local only), `Farm-main-RT` (no subnets) |
+| Network connections (1) | `farm-internet-GW`: "Internet routes to 1 public subnet, 0 private subnets route to the Internet" |
 
 ---
 
@@ -818,9 +818,9 @@ Rule 90 matched first; rule 100 was never reached. Even the open session froze: 
 | Order | Action | Why |
 |---|---|---|
 | 1 | Delete NAT gateway, release Elastic IP, remove blackhole route | Done in Lab 2 (stops hourly billing) |
-| 2 | Terminate `menniboe-bastion` and `menniboe-app` | ENIs block VPC deletion; stops compute + public IPv4 billing |
+| 2 | Terminate `farm-bastion` and `farm-app` | ENIs block VPC deletion; stops compute + public IPv4 billing |
 | 3 | CLI check: no instances, NAT gateways, Elastic IPs or ENIs in the VPC | Proves nothing billable is left |
-| 4 | Delete `menniboe-vpc` (Actions → Delete VPC → type `delete`) | Removes subnets, route tables, IGW, custom NACL, SGs with it |
+| 4 | Delete `farm-vpc` (Actions → Delete VPC → type `delete`) | Removes subnets, route tables, IGW, custom NACL, SGs with it |
 | 5 | CLI check: only the default VPC remains | Final proof |
 
 `MSuccess` key pair kept on purpose (Regional, free, used in other labs). See [commands.md](commands.md) for every verification command.

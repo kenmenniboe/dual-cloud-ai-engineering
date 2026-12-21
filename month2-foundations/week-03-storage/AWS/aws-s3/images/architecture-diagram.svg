@@ -10,7 +10,7 @@
 
   <!-- Title -->
   <text x="500" y="34" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#111827" text-anchor="middle">S3 Lab — Final Architecture</text>
-  <text x="500" y="56" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#6b7280" text-anchor="middle">menniboe-farm-s3-lab-&lt;account-id&gt;-us-east-1-&lt;suffix&gt;</text>
+  <text x="500" y="56" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#6b7280" text-anchor="middle">farm-s3-lab-&lt;account-id&gt;-us-east-1-&lt;suffix&gt;</text>
 
   <!-- Actor: Public Internet User -->
   <rect x="60" y="90" width="260" height="60" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
@@ -87,7 +87,7 @@
   <!-- Logging bucket -->
   <rect x="310" y="740" width="380" height="90" rx="10" fill="#f3f4f6" stroke="#4b5563" stroke-width="2"/>
   <text x="500" y="765" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#1f2937" text-anchor="middle">Logging Bucket (same region)</text>
-  <text x="500" y="783" font-family="Consolas, monospace" font-size="10.5" fill="#1f2937" text-anchor="middle">menniboe-farm-s3-lab-logs</text>
+  <text x="500" y="783" font-family="Consolas, monospace" font-size="10.5" fill="#1f2937" text-anchor="middle">farm-s3-lab-logs</text>
   <text x="500" y="800" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" fill="#4b5563" text-anchor="middle">Target policy auto-updated by S3</text>
   <text x="500" y="816" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" fill="#4b5563" text-anchor="middle">Never points a bucket's logs at itself</text>
 

@@ -1,6 +1,6 @@
 # AWS VPC Fundamentals
 
-AWS SAA-C03, Section 27 (VPC Part 1): CIDR, VPCs, subnets, Internet Gateway, route tables, bastion host, NAT instance and gateway, NACLs and security groups. Built by hand in the AWS console in `us-east-1`, using Menniboe Farm as the running example.
+AWS SAA-C03, Section 27 (VPC Part 1): CIDR, VPCs, subnets, Internet Gateway, route tables, bastion host, NAT instance and gateway, NACLs and security groups. Built by hand in the AWS console in `us-east-1`, using the farm as the running example.
 
 ![Day 5 lab network](images/diagrams/architecture.svg)
 

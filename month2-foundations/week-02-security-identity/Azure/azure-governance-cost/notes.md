@@ -1,6 +1,6 @@
 # AZ-104: Azure Governance and Cost Management
 
-Reference guide for the **Manage Azure subscriptions and governance** part of the AZ-104 identity and governance domain. It covers Azure Resource Manager, resource groups, subscriptions, management groups, Azure Policy, resource locks, tags, Cost Management, and Azure Advisor, plus a full console lab built on the Menniboe Farm theme.
+Reference guide for the **Manage Azure subscriptions and governance** part of the AZ-104 identity and governance domain. It covers Azure Resource Manager, resource groups, subscriptions, management groups, Azure Policy, resource locks, tags, Cost Management, and Azure Advisor, plus a full console lab built on the farm theme.
 
 ![Governance and cost big picture](images/diagrams/00-governance-cost-big-picture.svg)
 
@@ -84,7 +84,7 @@ Reference guide for the **Manage Azure subscriptions and governance** part of th
 > [!TIP]
 > **Exam clue:** "VM moved to another resource group, what changes?" The resource ID changes. The region doesn't, and the tags don't.
 
-**Menniboe example:** The tilapia-pond monitoring system (VM, storage, VNet) lives in `rg-pond-monitor`. It's moved from the sandbox to the production subscription without downtime, and only one alert rule that used the old resource ID needs updating.
+**The farm example:** The tilapia-pond monitoring system (VM, storage, VNet) lives in `rg-pond-monitor`. It's moved from the sandbox to the production subscription without downtime, and only one alert rule that used the old resource ID needs updating.
 
 ---
 
@@ -116,7 +116,7 @@ Reference guide for the **Manage Azure subscriptions and governance** part of th
 > [!WARNING]
 > **Change directory** wipes access. Plan role reassignment in the new tenant before doing it.
 
-**Menniboe example:** Production, Dev-Test, and Sandbox are three subscriptions in one tenant. Each has its own bill and quota, and Contributor on Sandbox gives nothing in Production.
+**The farm example:** Production, Dev-Test, and Sandbox are three subscriptions in one tenant. Each has its own bill and quota, and Contributor on Sandbox gives nothing in Production.
 
 ---
 
@@ -140,7 +140,7 @@ Reference guide for the **Manage Azure subscriptions and governance** part of th
 > [!IMPORTANT]
 > Reading the whole management group hierarchy (`az account management-group list`) needs rights at the root. A subscription Owner without them gets **AuthorizationFailed**, which happened during this lab's teardown check.
 
-**Menniboe example:** `mg-menniboe` has `mg-production` and `mg-nonprod` under it. An "allowed regions" policy and Reader for auditors are assigned once at `mg-menniboe`, and a new fish-feed subscription placed under `mg-nonprod` is covered instantly.
+**The farm example:** `mg-farm` has `mg-production` and `mg-nonprod` under it. An "allowed regions" policy and Reader for auditors are assigned once at `mg-farm`, and a new fish-feed subscription placed under `mg-nonprod` is covered instantly.
 
 ---
 
@@ -357,9 +357,9 @@ Groups of machines: an AWS security group can reference another security group; 
 
 | Name | Type | Scope or location | Kept after lab |
 |---|---|---|---|
-| `mg-menniboe-lab` (Menniboe Lab) | Management group | Under Tenant Root Group | No |
+| `mg-farm-lab` (Farm Lab) | Management group | Under Tenant Root Group | No |
 | `rg-gov-lab` | Resource group | Lab Subscription 1, East US, tags `cc=farm-ops`, `env=lab` | No |
-| `Allowed locations - Menniboe Lab` | Policy assignment (Deny) | mg-menniboe-lab | No |
+| `Allowed locations - Farm Lab` | Policy assignment (Deny) | mg-farm-lab | No |
 | `Inherit cc tag - rg-gov-lab` | Policy assignment (Modify) | rg-gov-lab | No |
 | `vnet-deny-test` | VNet (West Europe) | rg-gov-lab | Never created (denied) |
 | `vnet-tag-test` | VNet (East US) | rg-gov-lab | No |
@@ -383,8 +383,8 @@ Groups of machines: an AWS security group can reference another security group; 
 
 | Field | Value |
 |---|---|
-| Management group ID | `mg-menniboe-lab` (permanent) |
-| Management group display name | `Menniboe Lab` (can be renamed) |
+| Management group ID | `mg-farm-lab` (permanent) |
+| Management group display name | `Farm Lab` (can be renamed) |
 
 Click **Submit**, then **Refresh**.
 
@@ -397,7 +397,7 @@ Click **Submit**, then **Refresh**.
 
 **Why this step:** An empty management group passes nothing down. Moving one subscription inside means our policies reach it, while the other subscription stays untouched.
 
-**Console:** on the **Lab Subscription 1** row, click **⋯** and then **Move**. Set **New parent management group** to `Menniboe Lab (mg-menniboe-lab)` and click **Save**.
+**Console:** on the **Lab Subscription 1** row, click **⋯** and then **Move**. Set **New parent management group** to `Farm Lab (mg-farm-lab)` and click **Save**.
 
 ![Move panel](images/screenshots/02-move-subscription-panel.png)
 
@@ -408,7 +408,7 @@ Result:
 ```
 Tenant Root Group
 ├── Azure subscription 1
-└── Menniboe Lab (mg-menniboe-lab)
+└── Farm Lab (mg-farm-lab)
     └── Lab Subscription 1
         └── rg-gov-lab (Step 3)
 ```
@@ -445,11 +445,11 @@ Tenant Root Group
 
 | Tab | Field | Value |
 |---|---|---|
-| Basics | Scope | Management group **Menniboe Lab** (subscription and resource group empty) |
+| Basics | Scope | Management group **Farm Lab** (subscription and resource group empty) |
 | Basics | Exclusions, Resource selectors, Overrides | Empty |
 | Basics | Policy definition | Built-in **Allowed locations** (not "Allowed locations for resource groups") |
 | Basics | Version | Default (`1.*.*`) |
-| Basics | Assignment name | `Allowed locations - Menniboe Lab` |
+| Basics | Assignment name | `Allowed locations - Farm Lab` |
 | Basics | Description | `Lab: deny resources outside East US` |
 | Basics | Policy enforcement | **Default** |
 | Parameters | Allowed locations | **East US** only (`["eastus"]`) |
@@ -476,7 +476,7 @@ Tenant Root Group
 
 | Tab | Field | Value |
 |---|---|---|
-| Basics | Scope | Menniboe Lab, then Lab Subscription 1, then **rg-gov-lab** |
+| Basics | Scope | Farm Lab, then Lab Subscription 1, then **rg-gov-lab** |
 | Basics | Policy definition | Built-in **Inherit a tag from the resource group if missing** |
 | Basics | Assignment name | `Inherit cc tag - rg-gov-lab` |
 | Basics | Description | `Lab: copy the cc tag from the resource group to new resources` |
@@ -544,8 +544,8 @@ The event's **JSON**, then `properties.policies`, names the exact assignment:
 |---|---|
 | policyDefinitionDisplayName | Allowed locations |
 | policyDefinitionEffect | Deny |
-| policyAssignmentDisplayName | Allowed locations - Menniboe Lab |
-| policyAssignmentScope | `/providers/microsoft.management/managementgroups/mg-menniboe-lab` |
+| policyAssignmentDisplayName | Allowed locations - Farm Lab |
+| policyAssignmentScope | `/providers/microsoft.management/managementgroups/mg-farm-lab` |
 | policyAssignmentEnforcementMode | Default |
 
 > [!IMPORTANT]
@@ -752,10 +752,10 @@ Reverse order of creation:
 | 1 | `lock-nodelete-gov-lab` | rg-gov-lab, Locks, Delete | Nothing inside can be deleted while it's locked |
 | 2 | `budget-rg-gov-lab` | rg-gov-lab, Cost Management, Budgets, Delete budget | Explicit cleanup |
 | 3 | `Inherit cc tag - rg-gov-lab` | Policy, Assignments, ⋯, Delete assignment | Also deletes its system-assigned identity |
-| 4 | `Allowed locations - Menniboe Lab` | Policy, Assignments, ⋯, Delete assignment | It's above the resource group, so deleting the group can't remove it |
+| 4 | `Allowed locations - Farm Lab` | Policy, Assignments, ⋯, Delete assignment | It's above the resource group, so deleting the group can't remove it |
 | 5 | `rg-gov-lab` | Delete resource group, type the name, force delete unchecked | Removes vnet-tag-test and the leftover role assignment |
 | 6 | Move Lab Subscription 1 to Tenant Root Group | Management groups, ⋯, Move | A management group must be empty before it can be deleted |
-| 7 | `mg-menniboe-lab` | Menniboe Lab, Delete | Last piece of the hierarchy |
+| 7 | `mg-farm-lab` | Farm Lab, Delete | Last piece of the hierarchy |
 
 > [!NOTE]
 > Why remove the resource group–scoped items before deleting the group? The lock **had** to go first, and the management group assignment **had** to be removed separately. The tag policy, its role and the budget would most likely have gone with the group, but removing them explicitly gives certainty, a clean identity removal, and a clear stopping point if something fails.
@@ -772,7 +772,7 @@ The first combined check stopped at the management group listing:
 
 > [!WARNING]
 > **Error:** `(AuthorizationFailed) … does not have authorization to perform action 'Microsoft.Management/managementGroups/read' over scope '/providers/Microsoft.Management'`.
-> **Cause:** listing every management group needs rights at the tenant root. The account is Owner on the subscription only, and its Owner role on mg-menniboe-lab went away when that group was deleted.
+> **Cause:** listing every management group needs rights at the tenant root. The account is Owner on the subscription only, and its Owner role on mg-farm-lab went away when that group was deleted.
 > **Fix:** confirm the management group in the portal instead, and chain the remaining checks with `;` rather than `&&`, so one failure doesn't stop the rest.
 
 ![CLI teardown verified](images/screenshots/28-cli-teardown-verified.png)

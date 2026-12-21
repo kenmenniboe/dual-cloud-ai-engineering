@@ -1,6 +1,6 @@
 # AWS Serverless — Reference Guide (SAA-C03)
 
-A module-by-module reference for the Serverless section, followed by a complete redo guide for the Menniboe Farm serverless API lab.
+A module-by-module reference for the Serverless section, followed by a complete redo guide for the farm serverless API lab.
 
 ## Table of contents
 
@@ -318,9 +318,9 @@ Row-level security in DynamoDB via the Identity Pool role:
 
 ![Lab architecture](diagrams/00-lab-architecture.svg)
 
-**Goal:** a public API that logs egg collections for Menniboe Farm.
-**Flow:** Browser → API Gateway (`/dev/eggs`) → Lambda (`MenniboeEggLogger`) → DynamoDB (`MenniboeEggLog`).
-**Region:** us-east-1. **Tag on everything:** `Project = menniboe-serverless-lab`. **Cost:** free tier.
+**Goal:** a public API that logs egg collections for the farm.
+**Flow:** Browser → API Gateway (`/dev/eggs`) → Lambda (`FarmEggLogger`) → DynamoDB (`FarmEggLog`).
+**Region:** us-east-1. **Tag on everything:** `Project = farm-serverless-lab`. **Cost:** free tier.
 
 ## Step 1: Create the DynamoDB table
 
@@ -328,7 +328,7 @@ Row-level security in DynamoDB via the Identity Pool role:
 
 | Section | Setting | Value / why |
 |---|---|---|
-| Table details | Table name | `MenniboeEggLog` |
+| Table details | Table name | `FarmEggLog` |
 | | Partition key | `collection_id` — **String** |
 | | Sort key | blank |
 | Table settings | | **Customize settings** (to see every section) |
@@ -341,7 +341,7 @@ Row-level security in DynamoDB via the Identity Pool role:
 | Encryption at rest | | **AWS-owned key** (free) |
 | Deletion protection | | **off** for the lab (on in production) |
 | Resource-based policy | | blank (cross-account access) |
-| Tags | | `Project` = `menniboe-serverless-lab` |
+| Tags | | `Project` = `farm-serverless-lab` |
 
 Click **Create table** and wait for **Active**.
 
@@ -368,7 +368,7 @@ Click **Create table** and wait for **Active**.
 | Section | Setting | Value / meaning |
 |---|---|---|
 | Options | | **Author from scratch** (others: blueprint, container image) |
-| Basic information | Function name | `MenniboeEggLogger` |
+| Basic information | Function name | `FarmEggLogger` |
 | | Runtime | **Python 3.14** |
 | | Permissions | Default: new role with CloudWatch Logs permissions |
 | Custom settings | Durable execution | off — checkpoint/resume long workflows (**can't change later**) |
@@ -380,7 +380,7 @@ Click **Create table** and wait for **Active**.
 | | VPC | off (reach DynamoDB's public endpoint without NAT) |
 | Security & governance | Code signing | off |
 | | Encryption with AWS KMS | off (package already encrypted by default) |
-| | Tags | **on** → `Project` = `menniboe-serverless-lab` |
+| | Tags | **on** → `Project` = `farm-serverless-lab` |
 
 Click **Create Event Function**.
 
@@ -390,7 +390,7 @@ Click **Create Event Function**.
 
 ## Step 3: Find the execution role
 
-**Configuration** → **Permissions** → **Execution role** → role name `MenniboeEggLogger-role-<random>`.
+**Configuration** → **Permissions** → **Execution role** → role name `FarmEggLogger-role-<random>`.
 
 - Only service listed: **CloudWatch Logs** (`CreateLogGroup`, `CreateLogStream`, `PutLogEvents`) from `AWSLambdaBasicExecutionRole-<id>`.
 - **Execution role** = what Lambda can do (outbound). **Resource-based policy** = who can invoke Lambda (inbound); empty until API Gateway is connected.
@@ -401,7 +401,7 @@ Click **Create Event Function**.
 
 **Configuration** → **Environment variables** → **Edit** → **Add environment variable**:
 
-- **Key:** `TABLE_NAME` — **Value:** `MenniboeEggLog`
+- **Key:** `TABLE_NAME` — **Value:** `FarmEggLog`
 - **Encryption in transit:** unchecked (for secrets, prefer Secrets Manager)
 - **KMS key at rest:** **(default) aws/lambda**
 - **Save**
@@ -455,7 +455,7 @@ def response(status, payload):
 
 > [!WARNING]
 > **Error:** `Unable to retrieve source code of your Lambda function. Please check your browser security policy or network configuration.`
-> **Fix:** browser issue, not the function. Hard refresh, disable ad blockers/privacy extensions for the console, allow third-party cookies or use a private window, or switch browsers. Fallback: **Upload from → .zip file**. After the fix: `Successfully updated the function MenniboeEggLogger`.
+> **Fix:** browser issue, not the function. Hard refresh, disable ad blockers/privacy extensions for the console, allow third-party cookies or use a private window, or switch browsers. Fallback: **Upload from → .zip file**. After the fix: `Successfully updated the function FarmEggLogger`.
 
 ## Step 6: Create the test event
 
@@ -475,7 +475,7 @@ The body is a **string**, exactly like API Gateway proxy integration sends it, w
 Select `post-eggs` → **Test**.
 
 > [!WARNING]
-> **Error (expected):** `AccessDeniedException ... assumed-role/MenniboeEggLogger-role-.../MenniboeEggLogger is not authorized to perform: dynamodb:PutItem on resource: ...table/MenniboeEggLog because no identity-based policy allows the dynamodb:PutItem action`
+> **Error (expected):** `AccessDeniedException ... assumed-role/FarmEggLogger-role-.../FarmEggLogger is not authorized to perform: dynamodb:PutItem on resource: ...table/FarmEggLog because no identity-based policy allows the dynamodb:PutItem action`
 >
 > Read every IAM denial as **who** (the role) / **what** (`dynamodb:PutItem`) / **where** (the table) / **why** (no policy allows it).
 
@@ -490,19 +490,19 @@ Select `post-eggs` → **Test**.
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "MenniboeEggLogAccess",
+      "Sid": "FarmEggLogAccess",
       "Effect": "Allow",
       "Action": [
         "dynamodb:PutItem",
         "dynamodb:Scan"
       ],
-      "Resource": "arn:aws:dynamodb:us-east-1:*:table/MenniboeEggLog"
+      "Resource": "arn:aws:dynamodb:us-east-1:*:table/FarmEggLog"
     }
   ]
 }
 ```
 
-**Next** → Policy name `MenniboeEggLogAccess` → **Create policy**. Two actions, one table: least privilege.
+**Next** → Policy name `FarmEggLogAccess` → **Create policy**. Two actions, one table: least privilege.
 
 ![Inline policy](screenshots/15-iam-inline-policy.png)
 
@@ -521,7 +521,7 @@ Select `post-eggs` → **Test**.
 
 ## Step 11: Confirm the item in DynamoDB
 
-**DynamoDB → Explore items → MenniboeEggLog → Run** (Scan). Only `collection_id` shows a type; `coop`, `eggs`, `collected_at` were added freely by code (flexible schema).
+**DynamoDB → Explore items → FarmEggLog → Run** (Scan). Only `collection_id` shows a type; `coop`, `eggs`, `collected_at` were added freely by code (flexible schema).
 
 ![Explore items](screenshots/17-ddb-explore-items.png)
 
@@ -532,8 +532,8 @@ Select `post-eggs` → **Test**.
 | Setting | Value / meaning |
 |---|---|
 | API details | **New API** (others: clone, import OpenAPI, example PetStore) |
-| API name | `MenniboeEggAPI` |
-| Description | `Menniboe Farm egg log` |
+| API name | `FarmEggAPI` |
+| Description | `the farm egg log` |
 | API endpoint type | **Regional** |
 | Security policy | **`SecurityPolicy_TLS13_1_3_2025_09 (recommended)`** — minimum TLS 1.3 |
 | Endpoint access mode | **Strict (recommended)** — enforces SNI hostname match |
@@ -562,7 +562,7 @@ Select `/eggs` → **Create method** (once for `GET`, once for `POST`):
 | Integration type | **Lambda function** (others: HTTP, Mock, AWS service, VPC link) |
 | Lambda proxy integration | **on** — whole request passed as `event` |
 | Response transfer mode | **Buffered** (Stream = chunked, e.g., LLM tokens, up to 15 min) |
-| Lambda function | us-east-1 → `MenniboeEggLogger` |
+| Lambda function | us-east-1 → `FarmEggLogger` |
 | Grant permission | auto — adds the Lambda resource-based policy |
 | Integration timeout | `29000` ms |
 | Authorization / validator / API key | None / None / off |

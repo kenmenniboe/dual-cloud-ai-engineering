@@ -86,7 +86,7 @@ aws ec2 describe-instances --region us-east-1 --profile terraform-lab \
   --filters "Name=tag:Name,Values=farm-web-server" "Name=instance-state-name,Values=pending,running,stopped" \
   --query 'Reservations[].Instances[].InstanceId'                                               # expect: []
 aws ec2 describe-security-groups --region us-east-1 --profile terraform-lab \
-  --filters "Name=group-name,Values=menniboe-web-sg" --query 'SecurityGroups[].GroupId'         # expect: []
+  --filters "Name=group-name,Values=farm-web-sg" --query 'SecurityGroups[].GroupId'         # expect: []
 ```
 
 ## 8. Team identity pattern (no profile in shared code)

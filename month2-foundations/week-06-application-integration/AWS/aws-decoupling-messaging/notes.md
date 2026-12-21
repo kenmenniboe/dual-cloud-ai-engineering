@@ -1,6 +1,6 @@
 # AWS Decoupling & Messaging: Reference Guide and Lab Redo
 
-**Cert:** AWS Solutions Architect Associate (SAA-C03) · **Region:** us-east-1 (N. Virginia) · **Theme:** Menniboe Farm orders
+**Cert:** AWS Solutions Architect Associate (SAA-C03) · **Region:** us-east-1 (N. Virginia) · **Theme:** the farm orders
 **Services:** Amazon SQS (Standard + FIFO), Amazon SNS, Amazon Kinesis Data Streams, Amazon Data Firehose, Amazon S3, Amazon MQ (concept only)
 
 ![Final architecture](images/architecture-diagram.svg)
@@ -78,7 +78,7 @@ When applications talk to each other, they either call each other directly (sync
 
 **Learning path used:** Foundations (Modules 1–4) → Intermediate (5–8) → Advanced (9–12) → hands-on lab (Parts 1–7) → cleanup.
 
-**Lab theme:** Menniboe Farm orders (goats, chickens, tilapia, pigs, produce) flowing through every service.
+**Lab theme:** the farm orders (goats, chickens, tilapia, pigs, produce) flowing through every service.
 
 ---
 
@@ -523,7 +523,7 @@ Console → **SQS** → **Create queue**
 | Section | Field | Value |
 |---|---|---|
 | Details | Type | **Standard** |
-| | Name | `menniboe-farm-orders` |
+| | Name | `farm-orders` |
 | Configuration | Visibility timeout | **30 Seconds** |
 | | Message retention period | **4 Days** |
 | | Delivery delay | **0 Seconds** |
@@ -536,7 +536,7 @@ Console → **SQS** → **Create queue**
 | | Who can receive | **Only the queue owner** |
 | Redrive allow policy | | **Disabled** |
 | Dead-letter queue | | **Disabled** |
-| Tags | Key / Value | `Project` / `menniboe-farm` |
+| Tags | Key / Value | `Project` / `farm` |
 
 Click **Create queue**.
 
@@ -662,7 +662,7 @@ SQS → **Create queue**
 | Section | Field | Value |
 |---|---|---|
 | Details | Type | **FIFO** |
-| | Name | `menniboe-farm-orders.fifo` (**must** end in `.fifo`) |
+| | Name | `farm-orders.fifo` (**must** end in `.fifo`) |
 | Configuration | Visibility timeout | **30 Seconds** |
 | | Message retention period | **4 Days** |
 | | Delivery delay | **0 Seconds** |
@@ -676,7 +676,7 @@ SQS → **Create queue**
 | Access policy | Method / send / receive | **Basic** / **Only the queue owner** / **Only the queue owner** |
 | Redrive allow policy | | **Disabled** |
 | Dead-letter queue | | **Disabled** |
-| Tags | Key / Value | `Project` / `menniboe-farm` |
+| Tags | Key / Value | `Project` / `farm` |
 
 ![Create FIFO queue](images/p2-01-create-fifo-queue.png)
 
@@ -685,7 +685,7 @@ SQS → **Create queue**
 ![DLQ and tags](images/p2-03-fifo-dlq-tags.png)
 
 > [!TIP]
-> My screenshot shows **Tags empty**. Add `Project` / `menniboe-farm` before clicking Create, to match the other resources for cost tracking.
+> My screenshot shows **Tags empty**. Add `Project` / `farm` before clicking Create, to match the other resources for cost tracking.
 
 ![FIFO queue details](images/p2-04-fifo-queue-details.png)
 
@@ -762,8 +762,8 @@ Console → **SNS** → **Topics** → **Create topic**
 | Section | Field | Value |
 |---|---|---|
 | Details | Type | **Standard** |
-| | Name | `menniboe-farm-orders-topic` |
-| | Display name | `Menniboe Farm` (sender name for email/SMS) |
+| | Name | `farm-orders-topic` |
+| | Display name | `the farm` (sender name for email/SMS) |
 | | Maximum message size | **256 KiB** (default; up to 1 MiB now supported) |
 | Encryption | | **Off** |
 | Access policy | Method | **Basic** |
@@ -773,7 +773,7 @@ Console → **SNS** → **Topics** → **Create topic**
 | Data protection policy | | None |
 | Delivery policy (HTTP/S) | | Defaults |
 | Message delivery status logging | | Unconfigured |
-| Tags | Key / Value | `Project` / `menniboe-farm` |
+| Tags | Key / Value | `Project` / `farm` |
 | Active tracing | | **Off** |
 
 ![Optional sections and tags](images/p3-02-topic-optional-sections-tags.png)
@@ -803,7 +803,7 @@ Topic page → **Create subscription**
 
 ![Subscription pending](images/p3-04-subscription-pending.png)
 
-Open the email from **Menniboe Farm** → **Confirm subscription** → refresh the console → **Confirmed**.
+Open the email from **the farm** → **Confirm subscription** → refresh the console → **Confirmed**.
 
 ![Subscription confirmed](images/p3-05-subscription-confirmed.png)
 
@@ -854,7 +854,7 @@ Create each queue with these settings:
 | Section | Field | Value |
 |---|---|---|
 | Details | Type | **Standard** |
-| | Name | Queue 1: `menniboe-livestock-orders` · Queue 2: `menniboe-produce-orders` |
+| | Name | Queue 1: `farm-livestock-orders` · Queue 2: `farm-produce-orders` |
 | Configuration | Visibility timeout | **30 Seconds** |
 | | Message retention period | **4 Days** |
 | | Delivery delay | **0 Seconds** |
@@ -863,7 +863,7 @@ Create each queue with these settings:
 | Encryption | | **Enabled**, **SSE-SQS** |
 | Access policy | | **Basic**, **Only the queue owner** (send and receive) |
 | Redrive allow policy / DLQ | | **Disabled** / **Disabled** |
-| Tags | | `Project` / `menniboe-farm` |
+| Tags | | `Project` / `farm` |
 
 ![Four queues listed](images/p4-01-four-queues.png)
 
@@ -878,8 +878,8 @@ Create each queue with these settings:
 
 Subscribing from the **SQS side** makes the console update the queue policy for you.
 
-1. SQS → `menniboe-livestock-orders` → **Queue policies** tab (note: one owner statement only)
-2. **Subscribe to Amazon SNS topic** → select `menniboe-farm-orders-topic` → **Save**
+1. SQS → `farm-livestock-orders` → **Queue policies** tab (note: one owner statement only)
+2. **Subscribe to Amazon SNS topic** → select `farm-orders-topic` → **Save**
 3. **SNS subscriptions (1)** appears, with **no confirmation needed**
 
 ![Livestock queue subscribed](images/p4-02-livestock-subscribed.png)
@@ -897,19 +897,19 @@ Subscribing from the **SQS side** makes the console update the queue policy for 
 | `Effect` | `Allow` | Grants permission |
 | `Principal` | `{"AWS": "*"}` | Anyone, in principle… |
 | `Action` | `SQS:SendMessage` | …but only to **send** (no receive, no delete) |
-| `Resource` | `…:menniboe-livestock-orders` | …only into **this** queue |
-| `Condition` → `ArnLike` → `aws:SourceArn` | `…:menniboe-farm-orders-topic` | …and only when the request **comes from my topic** |
+| `Resource` | `…:farm-livestock-orders` | …only into **this** queue |
+| `Condition` → `ArnLike` → `aws:SourceArn` | `…:farm-orders-topic` | …and only when the request **comes from my topic** |
 
 ```json
 {
-  "Sid": "topic-subscription-arn:aws:sns:us-east-1:<account-id>:menniboe-farm-orders-topic",
+  "Sid": "topic-subscription-arn:aws:sns:us-east-1:<account-id>:farm-orders-topic",
   "Effect": "Allow",
   "Principal": { "AWS": "*" },
   "Action": "SQS:SendMessage",
-  "Resource": "arn:aws:sqs:us-east-1:<account-id>:menniboe-livestock-orders",
+  "Resource": "arn:aws:sqs:us-east-1:<account-id>:farm-livestock-orders",
   "Condition": {
     "ArnLike": {
-      "aws:SourceArn": "arn:aws:sns:us-east-1:<account-id>:menniboe-farm-orders-topic"
+      "aws:SourceArn": "arn:aws:sns:us-east-1:<account-id>:farm-orders-topic"
     }
   }
 }
@@ -922,7 +922,7 @@ Subscribing from the **SQS side** makes the console update the queue policy for 
 
 #### Step 4.3: Subscribe the produce queue
 
-Repeat Step 4.2 for `menniboe-produce-orders` → **SNS subscriptions (1)**. The same auto-generated statement appears.
+Repeat Step 4.2 for `farm-produce-orders` → **SNS subscriptions (1)**. The same auto-generated statement appears.
 
 ![Produce queue policy](images/p4-05-produce-queue-policy.png)
 
@@ -932,7 +932,7 @@ The topic now has **3 subscriptions**: 1 EMAIL + 2 SQS. That's the fan-out.
 
 #### Step 4.4: Add filter policies
 
-SNS → **Subscriptions** → click the subscription **ID** whose endpoint ends in `menniboe-livestock-orders` → **Edit**
+SNS → **Subscriptions** → click the subscription **ID** whose endpoint ends in `farm-livestock-orders` → **Edit**
 
 | Field | Value |
 |---|---|
@@ -1038,14 +1038,14 @@ Console → **Kinesis** → **Data streams** → **Create data stream**
 
 | Section | Field | Value |
 |---|---|---|
-| Data stream configuration | Name | `menniboe-farm-stream` |
+| Data stream configuration | Name | `farm-stream` |
 | Data stream capacity | Capacity mode | **Provisioned** |
 | | Provisioned shards | **1** (shows write 1 MiB/s and 1,000 records/s, read 2 MiB/s) |
 | Maximum record size | | **1024 KiB** (default; max 10,240 KiB) |
 | Data stream settings | Retention | **1 day** (editable later) |
 | | Server-side encryption | **Disabled** (editable later) |
 | | Monitoring enhanced metrics | Disabled |
-| Tags | Key / Value | `Project` / `menniboe-farm` |
+| Tags | Key / Value | `Project` / `farm` |
 
 ![Create stream: capacity](images/p5-01-create-stream-capacity.png)
 
@@ -1075,19 +1075,19 @@ Output: `aws-cli/2.37.5 …` (CLI v2, so `--cli-binary-format` is needed).
 
 ```bash
 aws kinesis put-record \
-  --stream-name menniboe-farm-stream \
+  --stream-name farm-stream \
   --partition-key customer-ama \
   --data "Order 3001: 3 goats" \
   --cli-binary-format raw-in-base64-out
 
 aws kinesis put-record \
-  --stream-name menniboe-farm-stream \
+  --stream-name farm-stream \
   --partition-key customer-kofi \
   --data "Order 3002: 50 kg tilapia" \
   --cli-binary-format raw-in-base64-out
 
 aws kinesis put-record \
-  --stream-name menniboe-farm-stream \
+  --stream-name farm-stream \
   --partition-key customer-ama \
   --data "Order 3003: 12 eggs trays" \
   --cli-binary-format raw-in-base64-out
@@ -1109,10 +1109,10 @@ aws kinesis put-record \
 Low-level reading takes three moves: find the shard, get an iterator (bookmark), read.
 
 ```bash
-aws kinesis list-shards --stream-name menniboe-farm-stream
+aws kinesis list-shards --stream-name farm-stream
 
 SHARD_ITERATOR=$(aws kinesis get-shard-iterator \
-  --stream-name menniboe-farm-stream \
+  --stream-name farm-stream \
   --shard-id shardId-000000000000 \
   --shard-iterator-type TRIM_HORIZON \
   --query 'ShardIterator' \
@@ -1155,11 +1155,11 @@ S3 → **Create bucket**
 | Section | Field | Value |
 |---|---|---|
 | General configuration | Bucket type | **General purpose** |
-| | Bucket name | `menniboe-farm-datalake-<initials>` (globally unique) |
+| | Bucket name | `farm-datalake-<initials>` (globally unique) |
 | Object Ownership | | **ACLs disabled (recommended)**, Bucket owner enforced |
 | Block Public Access | | **Block all public access** ✓ |
 | Bucket Versioning | | **Disable** |
-| Tags | Key / Value | `Project` / `menniboe-farm` |
+| Tags | Key / Value | `Project` / `farm` |
 | Default encryption | Type | **SSE-S3** |
 | | Bucket Key | **Enable** |
 | Advanced settings | Object Lock | **Disable** |
@@ -1187,8 +1187,8 @@ Console → **Amazon Data Firehose** → **Create Firehose stream**
 >
 > | # | Problem | Fix |
 > |---|---|---|
-> | 1 | **Kinesis data stream** field empty | **Browse** → `menniboe-farm-stream` → **Choose** |
-> | 2 | Name left as default `KDS-S3-x1mMk` | `menniboe-farm-firehose` (the IAM role name updates to match) |
+> | 1 | **Kinesis data stream** field empty | **Browse** → `farm-stream` → **Choose** |
+> | 2 | Name left as default `KDS-S3-x1mMk` | `farm-firehose` (the IAM role name updates to match) |
 > | 3 | **New line delimiter: Not enabled** | **Enabled**, so each record is on its own line |
 > | 4 | **S3 bucket prefix: `YYYY/MM/DD/HH/`** typed literally | **Clear it.** Firehose already adds a `YYYY/MM/dd/HH` (UTC) path by default; typed text would create a folder literally named `YYYY`. Custom prefixes use expressions like `orders/!{timestamp:yyyy/MM/dd/HH}/` |
 
@@ -1198,12 +1198,12 @@ Console → **Amazon Data Firehose** → **Create Firehose stream**
 |---|---|---|
 | Choose source and destination | Source | **Amazon Kinesis Data Streams** |
 | | Destination | **Amazon S3** |
-| Firehose stream name | | `menniboe-farm-firehose` |
-| Source settings | Kinesis data stream | **Browse** → `menniboe-farm-stream` |
+| Firehose stream name | | `farm-firehose` |
+| Source settings | Kinesis data stream | **Browse** → `farm-stream` |
 | Transform and convert records | Transform with Lambda | **Off** |
 | | Convert record format | **Off** |
 | | Decompress CloudWatch Logs | **Off** |
-| Destination settings | S3 bucket | `s3://menniboe-farm-datalake-<initials>` |
+| Destination settings | S3 bucket | `s3://farm-datalake-<initials>` |
 | | New line delimiter | **Enabled** |
 | | Dynamic partitioning | **Not enabled** |
 | | S3 bucket prefix | **Blank** |
@@ -1217,7 +1217,7 @@ Console → **Amazon Data Firehose** → **Create Firehose stream**
 | Advanced settings | Server-side encryption | Greyed out (see note) |
 | | CloudWatch error logging | **Enabled** |
 | | Service access | **Create or update IAM role** |
-| Tags | Key / Value | `Project` / `menniboe-farm` |
+| Tags | Key / Value | `Project` / `farm` |
 
 ![Fixed: source and name](images/p6-06-firehose-fixed-source.png)
 
@@ -1239,7 +1239,7 @@ Click **Create Firehose stream**.
 >
 > ![Assume role error](images/p6-10-firehose-assume-role-error.png)
 >
-> `Firehose is unable to assume role arn:aws:iam::<account-id>:role/service-role/KinesisFirehoseServiceRole-menniboe-farm-us-east-1-… Please check the role provided.`
+> `Firehose is unable to assume role arn:aws:iam::<account-id>:role/service-role/KinesisFirehoseServiceRole-farm-us-east-1-… Please check the role provided.`
 >
 > **Cause:** **IAM eventual consistency.** The console created the role a moment before Firehose tried to use it, and a new role takes a few seconds to become usable everywhere.
 > **Fix:** wait about **60 seconds** and click **Create Firehose stream** again (the settings stay on the page). If it fails again, choose **Choose existing IAM role** and pick the role created on the first attempt.
@@ -1259,19 +1259,19 @@ The retry worked: **Status: Active**.
 
 ```bash
 aws kinesis put-record \
-  --stream-name menniboe-farm-stream \
+  --stream-name farm-stream \
   --partition-key customer-ama \
   --data "Order 4001: 6 goats" \
   --cli-binary-format raw-in-base64-out
 
 aws kinesis put-record \
-  --stream-name menniboe-farm-stream \
+  --stream-name farm-stream \
   --partition-key customer-kofi \
   --data "Order 4002: 30 kg tilapia" \
   --cli-binary-format raw-in-base64-out
 
 aws kinesis put-record \
-  --stream-name menniboe-farm-stream \
+  --stream-name farm-stream \
   --partition-key customer-esi \
   --data "Order 4003: 2 pigs" \
   --cli-binary-format raw-in-base64-out
@@ -1287,7 +1287,7 @@ aws kinesis put-record \
 
 **Reading the result**
 - **Folder `08/` while my clock said about 3:51 AM:** the prefix is in **UTC** (03:51 CDT = 08:51 UTC)
-- **File name pattern:** `<stream name>-<version>-<UTC timestamp>-<unique ID>` → `menniboe-farm-firehose-1-2026-10-01-08-50-33-…`
+- **File name pattern:** `<stream name>-<version>-<UTC timestamp>-<unique ID>` → `farm-firehose-1-2026-10-01-08-50-33-…`
 - **About 1 minute** between the first record and the object: the **60-second buffer interval**
 - **Size 64.0 B:** 19 + 25 + 18 = 62 characters + 2 newlines = **64** → **3 orders, not 6**
 
@@ -1315,34 +1315,34 @@ Delete the **billing** resources first, and Firehose before the stream it reads 
 
 ```bash
 # 1. Firehose (stops it reading the stream)
-aws firehose delete-delivery-stream --delivery-stream-name menniboe-farm-firehose
+aws firehose delete-delivery-stream --delivery-stream-name farm-firehose
 aws firehose list-delivery-streams
 
 # 2. Kinesis stream (stops the hourly shard charge)
-aws kinesis delete-stream --stream-name menniboe-farm-stream
+aws kinesis delete-stream --stream-name farm-stream
 aws kinesis list-streams
 
 # 3. Empty, then delete the S3 bucket
-aws s3 rm s3://menniboe-farm-datalake-<initials> --recursive
-aws s3 rb s3://menniboe-farm-datalake-<initials>
+aws s3 rm s3://farm-datalake-<initials> --recursive
+aws s3 rb s3://farm-datalake-<initials>
 
 # 4. SNS topic (also removes its 3 subscriptions)
 ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-aws sns delete-topic --topic-arn arn:aws:sns:us-east-1:${ACCOUNT_ID}:menniboe-farm-orders-topic
+aws sns delete-topic --topic-arn arn:aws:sns:us-east-1:${ACCOUNT_ID}:farm-orders-topic
 
 # 5. All four SQS queues
-for q in menniboe-farm-orders menniboe-farm-orders.fifo menniboe-livestock-orders menniboe-produce-orders; do
+for q in farm-orders farm-orders.fifo farm-livestock-orders farm-produce-orders; do
   aws sqs delete-queue --queue-url "$(aws sqs get-queue-url --queue-name "$q" --query QueueUrl --output text)"
   echo "Deleted $q"
 done
 
 # 6. Firehose CloudWatch log group
-aws logs delete-log-group --log-group-name /aws/kinesisfirehose/menniboe-farm-firehose
+aws logs delete-log-group --log-group-name /aws/kinesisfirehose/farm-firehose
 ```
 
 **7. IAM role and policy (console):**
-- IAM → **Roles** → search `KinesisFirehoseServiceRole-menniboe-farm` → **Delete** → type the name to confirm
-- IAM → **Policies** → search `KinesisFirehoseServicePolicy-menniboe-farm` → **Delete**
+- IAM → **Roles** → search `KinesisFirehoseServiceRole-farm` → **Delete** → type the name to confirm
+- IAM → **Policies** → search `KinesisFirehoseServicePolicy-farm` → **Delete**
 
 > [!IMPORTANT]
 > **Don't delete `Default_CloudWatch_Alarms_Topic`.** It's the real alarm topic, not part of this lab.

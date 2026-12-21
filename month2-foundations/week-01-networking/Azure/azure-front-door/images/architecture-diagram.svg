@@ -34,12 +34,12 @@
 
   <!-- App01 -->
   <rect x="230" y="420" width="200" height="70" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
-  <text x="330" y="448" text-anchor="middle" font-size="14" font-weight="600" fill="#9a3412">menniboe-app01</text>
+  <text x="330" y="448" text-anchor="middle" font-size="14" font-weight="600" fill="#9a3412">farm-app01</text>
   <text x="330" y="468" text-anchor="middle" font-size="11" fill="#9a3412">App Service · Central US</text>
 
   <!-- App02 -->
   <rect x="460" y="420" width="200" height="70" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
-  <text x="560" y="448" text-anchor="middle" font-size="14" font-weight="600" fill="#9a3412">menniboe-app02</text>
+  <text x="560" y="448" text-anchor="middle" font-size="14" font-weight="600" fill="#9a3412">farm-app02</text>
   <text x="560" y="468" text-anchor="middle" font-size="11" fill="#9a3412">App Service · Canada Central</text>
 
   <!-- Access restriction note -->

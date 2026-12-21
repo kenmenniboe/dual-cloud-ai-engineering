@@ -46,7 +46,7 @@ Users → example.com (Route 53 alias)
 
 | Component | Detail |
 |---|---|
-| S3 bucket | `menniboe-cdn-lab-xyz-01` · us-east-1 · fully private · 11 objects |
+| S3 bucket | `farm-cdn-lab-xyz-01` · us-east-1 · fully private · 11 objects |
 | CloudFront | Free plan · $0/month · default root object `index.html` |
 | Security | OAC + bucket policy scoped to one distribution · WAF enabled · TLSv1.2_2021 |
 | DNS | Namecheap registrar → Route 53 hosted zone → A + AAAA alias records |
@@ -64,7 +64,7 @@ Users → example.com (Route 53 alias)
   "Effect": "Allow",
   "Principal": { "Service": "cloudfront.amazonaws.com" },
   "Action": "s3:GetObject",
-  "Resource": "arn:aws:s3:::menniboe-cdn-lab-xyz-01/*",
+  "Resource": "arn:aws:s3:::farm-cdn-lab-xyz-01/*",
   "Condition": {
     "ArnLike": {
       "AWS:SourceArn": "arn:aws:cloudfront::<ACCOUNT_ID>:distribution/<DISTRIBUTION_ID>"

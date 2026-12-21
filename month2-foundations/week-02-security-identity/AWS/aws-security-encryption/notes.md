@@ -1,6 +1,6 @@
 # AWS Security and Encryption: KMS, Parameter Store, Secrets Manager, ACM, CloudHSM, WAF, Shield, GuardDuty, Inspector, Macie
 
-AWS Solutions Architect Associate (SAA-C03), Stephane Maarek Section 26. Running example: **Menniboe Farm**, a farm business that has grown into a regional co-op with an online shop, an orders database, partner accounts and an analytics account.
+AWS Solutions Architect Associate (SAA-C03), Stephane Maarek Section 26. Running example: **the farm**, a farm business that has grown into a regional co-op with an online shop, an orders database, partner accounts and an analytics account.
 
 ---
 
@@ -88,7 +88,7 @@ Encryption protects data so that only someone holding the right key can read it.
 > [!TIP]
 > **Exam clues:** "the server must never see unencrypted data" → client-side encryption. "Encrypt at rest with minimal effort" → server-side encryption (usually KMS). "Prevent man-in-the-middle" → TLS/HTTPS.
 
-**Menniboe Farm:** the order site runs over HTTPS (in flight), order records in S3 use SSE-KMS (at rest), and payroll files are encrypted on the office laptop before upload (client-side).
+**The farm:** the order site runs over HTTPS (in flight), order records in S3 use SSE-KMS (at rest), and payroll files are encrypted on the office laptop before upload (client-side).
 
 ### Module 2: AWS KMS overview
 
@@ -130,7 +130,7 @@ API calls cost about $0.03 per 10,000 requests.
 > [!TIP]
 > **Exam clues:** "audit every use of the key" → KMS + CloudTrail. "Encrypt data larger than 4 KB" → envelope encryption / `GenerateDataKey`. "Control rotation and lifecycle" → customer managed key. "`ThrottlingException` on S3 SSE-KMS" → S3 Bucket Keys (least overhead), backoff, or a quota increase.
 
-**Menniboe Farm:** the co-op uses a customer managed key, `menniboe-orders-key`, with yearly rotation. CloudTrail shows which function decrypted order data and when.
+**The farm:** the co-op uses a customer managed key, `farm-orders-key`, with yearly rotation. CloudTrail shows which function decrypted order data and when.
 
 ### Module 3: KMS key policies and cross-account snapshot copy
 
@@ -157,7 +157,7 @@ Every KMS key has a **key policy**, a resource-based policy. **Without a key pol
 > [!TIP]
 > **Exam clues:** "share encrypted snapshot or data with another account" → customer managed key + key policy that names the account. "Nobody can use the key, not even admins" → the key policy doesn't allow it.
 
-**Menniboe Farm:** the auditing partner's account gets `kms:Decrypt` and `kms:CreateGrant` in the key policy, copies the shared snapshot, and re-encrypts it under its own key.
+**The farm:** the auditing partner's account gets `kms:Decrypt` and `kms:CreateGrant` in the key policy, copies the shared snapshot, and re-encrypts it under its own key.
 
 ## Block 2: KMS across Regions and accounts, Parameter Store
 
@@ -179,7 +179,7 @@ A set of KMS keys in different Regions sharing the **same key ID and key materia
 > [!TIP]
 > **Exam clue:** "encrypt in one Region, decrypt in another with the same key" or "client-side encryption on DynamoDB Global Tables" → KMS multi-Region keys.
 
-**Menniboe Farm:** the orders Global Table runs in `us-east-1` and `eu-west-1`; the customer phone field is encrypted client-side with a multi-Region key so the EU app decrypts locally during a US outage.
+**The farm:** the orders Global Table runs in `us-east-1` and `eu-west-1`; the customer phone field is encrypted client-side with a multi-Region key so the EU app decrypts locally during a US outage.
 
 ### Module 5: S3 replication and AMI sharing with KMS
 
@@ -207,7 +207,7 @@ To replicate SSE-KMS objects: enable the KMS option in the replication rule, cho
 > [!TIP]
 > **Exam clues:** "SSE-KMS objects not replicating" → KMS opt-in option and KMS permissions. "Share an encrypted AMI" → launch permission + key policy + KMS permissions in the target account.
 
-**Menniboe Farm:** the IT contractor shares a hardened `farm-POS` AMI; Menniboe launches register servers and re-encrypts with `menniboe-orders-key`.
+**The farm:** the IT contractor shares a hardened `farm-POS` AMI; the farm launches register servers and re-encrypts with `farm-orders-key`.
 
 ### Module 6: SSM Parameter Store
 
@@ -217,7 +217,7 @@ Serverless storage for **configuration and secrets**, part of AWS Systems Manage
 
 - `String`, `StringList`, or **`SecureString`** (KMS-encrypted).
 - Versioning, IAM access control, EventBridge notifications, CloudFormation integration.
-- **Path hierarchy** (e.g. `/menniboe/prod/db-password`). IAM can scope by path; `GetParametersByPath` reads a whole tree (`--recursive` for nested paths).
+- **Path hierarchy** (e.g. `/farm/prod/db-password`). IAM can scope by path; `GetParametersByPath` reads a whole tree (`--recursive` for nested paths).
 - Special paths: `/aws/reference/secretsmanager/<name>` reads a Secrets Manager secret; `/aws/service/ami-amazon-linux-latest/...` returns public AWS parameters such as the latest AMI ID.
 
 | | Standard | Advanced |
@@ -237,7 +237,7 @@ Serverless storage for **configuration and secrets**, part of AWS Systems Manage
 > [!TIP]
 > **Exam clues:** "store config and secrets cheaply, organized by environment" → Parameter Store. "Automatically rotate the RDS password" → Secrets Manager.
 
-**Menniboe Farm:** the order Lambda reads `/menniboe/prod/db-url` and the SecureString `/menniboe/prod/db-password`; its role can only read `/menniboe/prod/*`.
+**The farm:** the order Lambda reads `/farm/prod/db-url` and the SecureString `/farm/prod/db-password`; its role can only read `/farm/prod/*`.
 
 ## Block 3: Secrets, certificates and dedicated hardware
 
@@ -267,7 +267,7 @@ A managed service for **storing and rotating secrets**: database passwords, API 
 > [!TIP]
 > **Exam clues:** "rotate database credentials automatically" → Secrets Manager. "Cheapest place for config" → Parameter Store. "Config cheap **and** one password rotated" → both: Secrets Manager for the password, Parameter Store Standard for the rest.
 
-**Menniboe Farm:** the Aurora orders password rotates every 30 days in Secrets Manager; the Lambda fetches it at runtime, so no developer ever knows it.
+**The farm:** the Aurora orders password rotates every 30 days in Secrets Manager; the Lambda fetches it at runtime, so no developer ever knows it.
 
 ### Module 8: AWS Certificate Manager
 
@@ -293,7 +293,7 @@ ACM provisions, manages and deploys **TLS certificates** for HTTPS.
 > [!TIP]
 > **Exam clues:** "HTTPS on ALB or CloudFront with minimal management" → ACM. "Imported certificate expiring, need an alert" → ACM EventBridge expiry events or the Config rule. "CloudFront custom domain" → certificate in us-east-1. "CloudFront → ALB with HTTPS on both hops" → one certificate in us-east-1 **and** one in the ALB's Region.
 
-**Menniboe Farm:** the shop ALB uses a DNS-validated ACM certificate; the partner portal's imported third-party certificate triggers an EventBridge alert before it expires.
+**The farm:** the shop ALB uses a DNS-validated ACM certificate; the partner portal's imported third-party certificate triggers an EventBridge alert before it expires.
 
 ### Module 9: AWS CloudHSM
 
@@ -322,7 +322,7 @@ ACM provisions, manages and deploys **TLS certificates** for HTTPS.
 > [!TIP]
 > **Exam clues:** "dedicated / single-tenant", "FIPS Level 3", "exclusive control of keys", "AWS must not have access" → CloudHSM.
 
-**Menniboe Farm:** if the co-op processes card payments directly and an auditor requires single-tenant hardware, it adds a two-AZ CloudHSM cluster as a KMS custom key store.
+**The farm:** if the co-op processes card payments directly and an auditor requires single-tenant hardware, it adds a two-AZ CloudHSM cluster as a KMS custom key store.
 
 ## Block 4: Perimeter protection
 
@@ -357,7 +357,7 @@ Web ACLs are **Regional**, except for **CloudFront** (global, managed from us-ea
 > [!NOTE]
 > WAF Classic is retired. The WAF console now has a new experience ("protection packs (web ACLs)") and the standard Web ACL wizard; both create the same Web ACL.
 
-**Menniboe Farm:** the shop ALB's Web ACL uses the AWS SQLi and core rule sets, a rate limit per IP, and a geo-match rule for shipping countries.
+**The farm:** the shop ALB's Web ACL uses the AWS SQLi and core rule sets, a rate limit per IP, and a geo-match rule for shipping countries.
 
 ### Module 11: AWS Shield
 
@@ -377,7 +377,7 @@ Protection against **DDoS** attacks.
 > [!TIP]
 > **Exam clues:** "free DDoS protection" → Shield Standard. "24/7 DDoS team", "DDoS cost protection" → Shield Advanced.
 
-**Menniboe Farm:** Shield Standard today; Shield Advanced once a holiday-season DDoS could cost more in scaling than the subscription.
+**The farm:** Shield Standard today; Shield Advanced once a holiday-season DDoS could cost more in scaling than the subscription.
 
 ### Module 12: AWS Firewall Manager and DDoS best practices
 
@@ -412,7 +412,7 @@ Protection against **DDoS** attacks.
 > [!TIP]
 > **Exam clues:** "one ALB" → WAF. "Same WAF rules on all accounts and new resources" → Firewall Manager.
 
-**Menniboe Farm:** one Firewall Manager policy gives every ALB in the shop, partners and analytics accounts the standard Web ACL and audits security groups for SSH open to `0.0.0.0/0`.
+**The farm:** one Firewall Manager policy gives every ALB in the shop, partners and analytics accounts the standard Web ACL and audits security groups for SSH open to `0.0.0.0/0`.
 
 ## Block 5: Threat detection and data discovery
 
@@ -429,7 +429,7 @@ Protection against **DDoS** attacks.
 > [!TIP]
 > **Exam clues:** "detect cryptocurrency mining", "compromised instance", "unusual API activity", "CloudTrail + VPC Flow Logs + DNS logs" → GuardDuty.
 
-**Menniboe Farm:** a crypto-mining finding triggers a Lambda that swaps the instance into a quarantine security group, and SNS emails the admin.
+**The farm:** a crypto-mining finding triggers a Lambda that swaps the instance into a quarantine security group, and SNS emails the admin.
 
 ### Module 14: Amazon Inspector
 
@@ -448,7 +448,7 @@ Findings go to **Security Hub** and **EventBridge**. Inspector covers **only EC2
 > [!TIP]
 > **Exam clues:** "CVEs on EC2", "scan ECR images", "network reachability of EC2" → Inspector.
 
-**Menniboe Farm:** a critical OpenSSL CVE in a new `farm-pos` image stops the deployment pipeline until the image is rebuilt.
+**The farm:** a critical OpenSSL CVE in a new `farm-pos` image stops the deployment pipeline until the image is rebuilt.
 
 ### Module 15: Amazon Macie
 
@@ -459,7 +459,7 @@ Fully managed **data security and privacy** service that uses ML and pattern mat
 > [!TIP]
 > **Exam clue:** "find PII in S3" → Macie. If the data is in a database or on EC2, it isn't Macie.
 
-**Menniboe Farm:** a customer export dropped in `menniboe-analytics-raw` is flagged, and the data owner is told to move it to the restricted, KMS-encrypted bucket.
+**The farm:** a customer export dropped in `farm-analytics-raw` is flagged, and the data owner is told to move it to the restricted, KMS-encrypted bucket.
 
 **The detection trio**
 
@@ -493,8 +493,8 @@ All labs ran in **us-east-1**, console-first, with every resource tagged `Projec
 | | Key usage | Encrypt and decrypt |
 | | Advanced → Key material origin | KMS - recommended |
 | | Advanced → Regionality | Single-Region key |
-| Add labels | Alias | `menniboe-orders-key` |
-| | Description | `Day 4 lab - encrypt Menniboe order objects in S3` |
+| Add labels | Alias | `farm-orders-key` |
+| | Description | `Day 4 lab - encrypt the farm order objects in S3` |
 | | Tags | `Project` = `saa-day4` |
 | Key administrative permissions | Key administrators | your IAM user (`success-demo`) |
 | | Key deletion | Allow key administrators to delete this key: checked |
@@ -529,13 +529,13 @@ The wizard's key policy starts with the **"Enable IAM User Permissions"** statem
 |---|---|---|
 | General configuration | Region | US East (N. Virginia) us-east-1 |
 | | Bucket type | General purpose |
-| | Bucket name | `menniboe-day4-orders-<initials><digits>` (lab used `menniboe-day4-orders-xyz`) |
+| | Bucket name | `farm-day4-orders-<initials><digits>` (lab used `farm-day4-orders-xyz`) |
 | Object Ownership | | ACLs disabled (recommended), bucket owner enforced |
 | Block Public Access | Block all public access | Checked |
 | Bucket Versioning | | Disable |
 | Tags | | `Project` = `saa-day4` |
 | Default encryption | Encryption type | SSE-KMS |
-| | AWS KMS key | Choose from your keys → `menniboe-orders-key` |
+| | AWS KMS key | Choose from your keys → `farm-orders-key` |
 | | Bucket Key | Enable |
 | Advanced settings | Object Lock | Disable |
 
@@ -578,7 +578,7 @@ The object list doesn't show encryption. Open the object → **Properties** → 
 
 ![Object SSE-KMS settings](images/screenshots/lab1-03c-object-sse-kms.png)
 
-Result: SSE-KMS, `menniboe-orders-key`, Bucket Key Enabled.
+Result: SSE-KMS, `farm-orders-key`, Bucket Key Enabled.
 
 ### Lab 1 Step 4: Find the key usage in CloudTrail
 
@@ -595,7 +595,7 @@ Result: SSE-KMS, `menniboe-orders-key`, Bucket Key Enabled.
 | `userName` | `success-demo` | KMS saw your identity, so you need key-user permission |
 | `invokedBy` / `sourceIPAddress` | `fas.s3.amazonaws.com` | S3 called KMS for you using **forward access sessions** |
 | `eventName` | `GenerateDataKey` | Envelope encryption |
-| `encryptionContext.aws:s3:arn` | `arn:aws:s3:::menniboe-day4-orders-xyz` | **Bucket** ARN, not object ARN: the Bucket Key at work |
+| `encryptionContext.aws:s3:arn` | `arn:aws:s3:::farm-day4-orders-xyz` | **Bucket** ARN, not object ARN: the Bucket Key at work |
 | `keyMaterialId` | matches the key's current material | The material that will rotate |
 | `managementEvent` | `true` | KMS calls are management events, visible in free Event history |
 
@@ -611,7 +611,7 @@ Result: SSE-KMS, `menniboe-orders-key`, Bucket Key Enabled.
 | | Require external ID / MFA | Unchecked |
 | Permissions | Policy | `AmazonS3ReadOnlyAccess` only |
 | | Permissions boundary | None |
-| Name and create | Role name | `menniboe-s3-readonly-no-kms` |
+| Name and create | Role name | `farm-s3-readonly-no-kms` |
 | | Description | `Day 4 lab - S3 read only, no KMS permissions` |
 | | Tags | `Project` = `saa-day4` |
 
@@ -634,7 +634,7 @@ Result: `AccessDenied ... is not authorized to perform: kms:Decrypt ... because 
 **Why this step:** the fix belongs on the key; S3 permissions stay identical.
 
 1. Switch back to `success-demo`.
-2. KMS → `menniboe-orders-key` → Key policy → **Key users** → **Add** → `menniboe-s3-readonly-no-kms` → **Add**.
+2. KMS → `farm-orders-key` → Key policy → **Key users** → **Add** → `farm-s3-readonly-no-kms` → **Add**.
 
 ![Key users now two](images/screenshots/lab1-07a-key-users-two.png)
 
@@ -655,7 +655,7 @@ Result: `AccessDenied ... is not authorized to perform: kms:Decrypt ... because 
 
 ![Lab 2 overview](images/diagrams/lab2-parameters-secrets.svg)
 
-**Goal:** store the same password both ways, both encrypted with `menniboe-orders-key`, and compare how they're read.
+**Goal:** store the same password both ways, both encrypted with `farm-orders-key`, and compare how they're read.
 
 ### Lab 2 Step 1: Create a String and a SecureString
 
@@ -665,14 +665,14 @@ Result: `AccessDenied ... is not authorized to perform: kms:Decrypt ... because 
 
 | Field | Parameter 1 | Parameter 2 |
 |---|---|---|
-| Name | `/menniboe/dev/db-url` | `/menniboe/dev/db-password` |
+| Name | `/farm/dev/db-url` | `/farm/dev/db-password` |
 | Description | `Day 4 lab - dev database endpoint` | `Day 4 lab - dev database password` |
 | Tier | Standard | Standard |
 | Type | String | SecureString |
 | Data type | text | |
 | KMS key source | | My current account |
-| KMS Key ID | | `alias/menniboe-orders-key` |
-| Value | `menniboe-dev-db.example.internal:5432` | a test password |
+| KMS Key ID | | `alias/farm-orders-key` |
+| Value | `farm-dev-db.example.internal:5432` | a test password |
 | Tags | `Project` = `saa-day4` | `Project` = `saa-day4` |
 
 ![Parameter list](images/screenshots/lab2-01-parameter-list.png)
@@ -685,40 +685,40 @@ Result: `AccessDenied ... is not authorized to perform: kms:Decrypt ... because 
 **Why this step:** shows what an application receives through the API.
 
 ```bash
-aws ssm get-parameter --name /menniboe/dev/db-url
+aws ssm get-parameter --name /farm/dev/db-url
 ```
 ![String parameter](images/screenshots/lab2-02a-get-parameter-string.png)
 
 `Value` is plain text; `Version: 1` (every change creates a new version, readable as `name:1`).
 
 ```bash
-aws ssm get-parameter --name /menniboe/dev/db-password
+aws ssm get-parameter --name /farm/dev/db-password
 ```
 ![SecureString ciphertext](images/screenshots/lab2-02b-securestring-ciphertext.png)
 
 Without decryption, `Value` is KMS ciphertext (`AQICAH...`). No KMS call happens. Standard SecureStrings are at most 4 KB, so Parameter Store encrypts them directly with KMS.
 
 ```bash
-aws ssm get-parameter --name /menniboe/dev/db-password --with-decryption
+aws ssm get-parameter --name /farm/dev/db-password --with-decryption
 ```
 ![SecureString decrypted](images/screenshots/lab2-02c-securestring-decrypted.png)
 
 Reading needs `ssm:GetParameter` **and** `kms:Decrypt`.
 
 ```bash
-aws ssm get-parameters-by-path --path /menniboe/dev --with-decryption \
+aws ssm get-parameters-by-path --path /farm/dev --with-decryption \
   --query "Parameters[].{Name:Name,Type:Type,Value:Value}" --output table
 ```
 ![Parameters by path](images/screenshots/lab2-02d-get-parameters-by-path.png)
 
 ```bash
 aws ssm describe-parameters \
-  --parameter-filters "Key=Name,Values=/menniboe/dev/db-password" \
+  --parameter-filters "Key=Name,Values=/farm/dev/db-password" \
   --query "Parameters[].{Name:Name,Type:Type,Tier:Tier,KeyId:KeyId}" --output table
 ```
 ![SecureString KeyId](images/screenshots/lab2-02e-describe-parameters-keyid.png)
 
-`KeyId = alias/menniboe-orders-key`.
+`KeyId = alias/farm-orders-key`.
 
 ### Lab 2 Step 3: Store the secret in Secrets Manager
 
@@ -729,9 +729,9 @@ aws ssm describe-parameters \
 | Page | Field | Value |
 |---|---|---|
 | Choose secret type | Secret type | Other type of secret |
-| | Key/value pairs | `username`, `password`, `engine` = `postgres`, `host` = `menniboe-dev-db.example.internal`, `port` = `5432` |
-| | Encryption key | `menniboe-orders-key` (selected from the dropdown) |
-| Configure secret | Secret name | `menniboe/dev/db-credentials` |
+| | Key/value pairs | `username`, `password`, `engine` = `postgres`, `host` = `farm-dev-db.example.internal`, `port` = `5432` |
+| | Encryption key | `farm-orders-key` (selected from the dropdown) |
+| Configure secret | Secret name | `farm/dev/db-credentials` |
 | | Description | `Day 4 lab - dev DB credentials` |
 | | Tags | `Project` = `saa-day4` |
 | | Resource permissions | None |
@@ -742,7 +742,7 @@ aws ssm describe-parameters \
 ![Choose secret type](images/screenshots/lab2-03a-secret-type.png)
 
 > [!WARNING]
-> **Error:** the encryption key field showed typed text with the cursor still in it, not a selected key. **Fix:** click the field and pick the key from the dropdown. The Review page confirmed `menniboe-orders-key`.
+> **Error:** the encryption key field showed typed text with the cursor still in it, not a selected key. **Fix:** click the field and pick the key from the dropdown. The Review page confirmed `farm-orders-key`.
 
 **"Other type of secret"** stores the same JSON shape without needing a real RDS instance. RDS/Aurora/Redshift/DocumentDB secret types have native rotation.
 
@@ -770,14 +770,14 @@ The `X-Aws-Parameters-Secrets-Token` header protects the local endpoint against 
 
 ![Secret details](images/screenshots/lab2-03f-secret-details.png)
 
-The ARN ends in a random suffix (`-J8rPpK`). Recreating the secret gives a different ARN, so IAM policies should use `menniboe/dev/db-credentials-*`.
+The ARN ends in a random suffix (`-J8rPpK`). Recreating the secret gives a different ARN, so IAM policies should use `farm/dev/db-credentials-*`.
 
 ### Lab 2 Step 4: Read the secret from CloudShell
 
 **Why this step:** Secrets Manager always returns decrypted values; there's no decryption flag.
 
 ```bash
-aws secretsmanager get-secret-value --secret-id menniboe/dev/db-credentials
+aws secretsmanager get-secret-value --secret-id farm/dev/db-credentials
 ```
 
 ![get-secret-value](images/screenshots/lab2-04-get-secret-value.png)
@@ -788,7 +788,7 @@ aws secretsmanager get-secret-value --secret-id menniboe/dev/db-credentials
 
 | | Parameter Store (SecureString) | Secrets Manager |
 |---|---|---|
-| Encrypted with | `menniboe-orders-key` | `menniboe-orders-key` |
+| Encrypted with | `farm-orders-key` | `farm-orders-key` |
 | Read call | `get-parameter --with-decryption` | `get-secret-value` |
 | Without decrypt flag | Ciphertext | Not applicable |
 | Versions | `Version: 1` | `VersionId` + staging labels |
@@ -810,7 +810,7 @@ aws secretsmanager get-secret-value --secret-id menniboe/dev/db-credentials
 
 | Field | Value |
 |---|---|
-| Name | `menniboe-alb-sg` |
+| Name | `farm-alb-sg` |
 | Description | `Day 4 lab - ALB allows HTTP from internet` |
 | VPC | Default VPC |
 | Inbound | HTTP, TCP 80, Anywhere-IPv4 `0.0.0.0/0`, `Public web traffic` |
@@ -827,14 +827,14 @@ aws secretsmanager get-secret-value --secret-id menniboe/dev/db-credentials
 
 | Section | Field | Value |
 |---|---|---|
-| Name and tags | Name | `menniboe-web-01` (+ `Project` = `saa-day4` on instance and volume) |
+| Name and tags | Name | `farm-web-01` (+ `Project` = `saa-day4` on instance and volume) |
 | AMI | | Amazon Linux 2023, 64-bit (x86) |
 | Instance type | | t3.micro |
 | Key pair | | Proceed without a key pair |
 | Network settings | VPC / Subnet | Default VPC / No preference |
 | | Auto-assign public IP | Enable (outbound for `dnf`; no NAT gateway in the default VPC) |
-| | Security group | Create `menniboe-web-sg`, `Day 4 lab - web server allows HTTP only from ALB` |
-| | Inbound rules | Remove SSH; HTTP TCP 80, Source **Custom** = `menniboe-alb-sg`, `HTTP from ALB only` |
+| | Security group | Create `farm-web-sg`, `Day 4 lab - web server allows HTTP only from ALB` |
+| | Inbound rules | Remove SSH; HTTP TCP 80, Source **Custom** = `farm-alb-sg`, `HTTP from ALB only` |
 | Storage | | 8 GiB gp3 (default) |
 | Advanced details | IAM instance profile | None |
 | | Metadata version | V2 only (token required) |
@@ -843,7 +843,7 @@ aws secretsmanager get-secret-value --secret-id menniboe/dev/db-credentials
 ```bash
 #!/bin/bash
 dnf install -y httpd
-echo "<h1>Menniboe Farm shop</h1><p>Served by $(hostname -f)</p>" > /var/www/html/index.html
+echo "<h1>The farm shop</h1><p>Served by $(hostname -f)</p>" > /var/www/html/index.html
 systemctl enable --now httpd
 ```
 
@@ -872,7 +872,7 @@ Result: `ERR_CONNECTION_TIMED_OUT`. Security groups silently drop disallowed tra
 | Section | Field | Value |
 |---|---|---|
 | Basic configuration | Target type | Instances |
-| | Name | `menniboe-web-tg` |
+| | Name | `farm-web-tg` |
 | | Protocol : Port | HTTP : 80 |
 | | IP address type / VPC / Protocol version | IPv4 / Default VPC / HTTP1 |
 | Health checks | Protocol / Path | HTTP / `/` |
@@ -881,7 +881,7 @@ Result: `ERR_CONNECTION_TIMED_OUT`. Security groups silently drop disallowed tra
 | | Timeout / Interval | 5 s / 10 s |
 | | Success codes | 200 |
 | Tags | | `Project` = `saa-day4` |
-| Register targets | | `menniboe-web-01`, port 80 → Include as pending below |
+| Register targets | | `farm-web-01`, port 80 → Include as pending below |
 
 ![Target group review](images/screenshots/lab3-04a-tg-review.png)
 
@@ -900,12 +900,12 @@ Status **Unused** ("Target group is not configured to receive traffic from the l
 
 | Section | Field | Value |
 |---|---|---|
-| Basic configuration | Name | `menniboe-web-alb` |
+| Basic configuration | Name | `farm-web-alb` |
 | | Scheme / IP type | Internet-facing / IPv4 |
 | Network mapping | VPC | Default VPC |
 | | AZs | us-east-1a, us-east-1b, us-east-1c (must include the instance's AZ) |
-| Security groups | | Remove `default`; select `menniboe-alb-sg` |
-| Listeners and routing | | HTTP : 80 → Forward to `menniboe-web-tg` |
+| Security groups | | Remove `default`; select `farm-alb-sg` |
+| Listeners and routing | | HTTP : 80 → Forward to `farm-web-tg` |
 | Service integrations | CloudFront + WAF / WAF / Global Accelerator | Unchecked |
 | Tags | | `Project` = `saa-day4` |
 
@@ -942,10 +942,10 @@ The WAF console opens in the new experience ("protection packs (web ACLs)"). Use
 |---|---|
 | Resource type | Regional resources |
 | Region | US East (N. Virginia) |
-| Name | `menniboe-web-acl` |
-| Description | `Day 4 lab - rate limiting for Menniboe shop ALB` |
-| CloudWatch metric name | `menniboe-web-acl` |
-| Associated AWS resources | Add → Application Load Balancer → `menniboe-web-alb` |
+| Name | `farm-web-acl` |
+| Description | `Day 4 lab - rate limiting for the farm shop ALB` |
+| CloudWatch metric name | `farm-web-acl` |
+| Associated AWS resources | Add → Application Load Balancer → `farm-web-alb` |
 | Resource level DDoS protection | Active under DDoS |
 
 ![Web ACL page 1](images/screenshots/lab3-07b-webacl-page1.png)
@@ -959,7 +959,7 @@ The WAF console opens in the new experience ("protection packs (web ACLs)"). Use
 | Field | Value |
 |---|---|
 | Rule type | Rule builder (visual editor) |
-| Name | `menniboe-rate-limit` |
+| Name | `farm-rate-limit` |
 | Type | Rate-based rule |
 | Rate limit | `10` (minimum) |
 | Evaluation window | 1 minute (60 seconds) |
@@ -987,7 +987,7 @@ Default web ACL action: **Allow**.
 
 ![Rules and default action](images/screenshots/lab3-07f-rules-default-allow.png)
 
-**WCUs:** 2/5,000. **Page 3:** one rule, nothing to reorder. **Page 4:** metric `menniboe-rate-limit`, sampled requests enabled. **Page 5:** **Create web ACL**.
+**WCUs:** 2/5,000. **Page 3:** one rule, nothing to reorder. **Page 4:** metric `farm-rate-limit`, sampled requests enabled. **Page 5:** **Create web ACL**.
 
 ![Review](images/screenshots/lab3-07g-review.png)
 
@@ -1013,7 +1013,7 @@ Result from CloudShell (`32.198.2.55`): requests **1–50 → 200**, **51–120 
 **Why this step:** the rule should stop the flooder, not every customer.
 
 > [!WARNING]
-> **Error:** the first follow-up `curl` returned the Menniboe page, because the block had already lifted once the rate dropped below the limit. **Fix:** a loop that stops on the first `403`, then test immediately.
+> **Error:** the first follow-up `curl` returned the farm page, because the block had already lifted once the rate dropped below the limit. **Fix:** a loop that stops on the first `403`, then test immediately.
 
 ```bash
 for i in $(seq 1 150); do c=$(curl -s -o /dev/null -w '%{http_code}' $ALB); echo "$i $c"; [ "$c" = "403" ] && break; sleep 0.5; done
@@ -1033,7 +1033,7 @@ Result: blocked at request 43; `curl` returned WAF's default `403 Forbidden` HTM
 ![Sampled requests, all metrics](images/screenshots/lab3-10a-sampled-allow.png)
 
 > [!WARNING]
-> **Error:** the first page showed only ALLOW rows (default action). **Fix:** set the metric dropdown to `menniboe-rate-limit` and refresh.
+> **Error:** the first page showed only ALLOW rows (default action). **Fix:** set the metric dropdown to `farm-rate-limit` and refresh.
 
 ![Sampled requests, BLOCK](images/screenshots/lab3-10b-sampled-block.png)
 
@@ -1058,7 +1058,7 @@ Reverse order of creation; the KMS key goes last because everything else was enc
 | 2 | ALB | Most expensive; holds the target group and `alb-sg` | `[]` |
 | 3 | Target group | Free once the ALB is gone | `[]` |
 | 4 | EC2 instance | Uses `web-sg`; public IPv4 is billed | `terminated`, no tagged volumes |
-| 5 | `menniboe-web-sg`, then `menniboe-alb-sg` | `web-sg` references `alb-sg` | `[]` |
+| 5 | `farm-web-sg`, then `farm-alb-sg` | `web-sg` references `alb-sg` | `[]` |
 | 6 | Secret (`--force-delete-without-recovery`) | Encrypted with the key | `[]` |
 | 7 | Parameters | SecureString encrypted with the key | `[]` |
 | 8 | S3 bucket (empty, then delete) | Object encrypted with the key | no output |
@@ -1085,7 +1085,7 @@ Reverse order of creation; the KMS key goes last because everything else was enc
 | 8 | WAF rule | Empty label row | Section expanded with blank input | Remove the row |
 | 9 | Flood test | 403 only after ~50 requests | WAF evaluates rates every few seconds | Expected; send enough traffic |
 | 10 | Per-IP test | CloudShell got 200 again | Block lifts when rate drops below limit | Stop-at-403 loop, test immediately |
-| 11 | Sampled requests | Only ALLOW rows | Viewing all metrics | Filter to `menniboe-rate-limit` |
+| 11 | Sampled requests | Only ALLOW rows | Viewing all metrics | Filter to `farm-rate-limit` |
 | 12 | CloudShell | `zsh: bad pattern` / `no matches found` | Pasted expected JSON; zsh treats `[ ]` as globs | Paste only commands |
 
 ---

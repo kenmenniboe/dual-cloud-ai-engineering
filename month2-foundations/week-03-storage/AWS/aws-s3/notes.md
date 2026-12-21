@@ -336,7 +336,7 @@ Reference guide covering the full AWS SAA S3 exam domain plus a copy-paste redo 
 | AWS Region | US East (N. Virginia) `us-east-1` |
 | Bucket type | General purpose |
 | Bucket namespace | Account Regional namespace (recommended) |
-| Bucket name | `menniboe-farm-s3-lab` |
+| Bucket name | `farm-s3-lab` |
 | Object Ownership | ACLs disabled (recommended) → Bucket owner enforced |
 | Block Public Access | Leave **ON** (all four sub-settings checked) |
 | Bucket Versioning | **Enable** |
@@ -385,7 +385,7 @@ Click **Create bucket**.
 >       "Effect": "Allow",
 >       "Principal": "*",
 >       "Action": ["s3:GetObject"],
->       "Resource": ["arn:aws:s3:::menniboe-farm-s3-lab-<account-id>-us-east-1-<suffix>/*"]
+>       "Resource": ["arn:aws:s3:::farm-s3-lab-<account-id>-us-east-1-<suffix>/*"]
 >     }
 >   ]
 > }
@@ -404,7 +404,7 @@ Click **Create bucket**.
 3. **Save changes.**
 4. Create a local `index.html`:
 ```html
-<html><body><h1>Menniboe Farm Lab</h1><p>Static hosting works.</p></body></html>
+<html><body><h1>Farm Lab</h1><p>Static hosting works.</p></body></html>
 ```
 5. Objects tab → Upload → `index.html`.
 6. Copy the **bucket website endpoint** (note: **dash** before region, `s3-website-us-east-1`, vs. the **dot** in the plain object endpoint, `s3.us-east-1`) → open in a new tab → confirms the page renders.
@@ -479,7 +479,7 @@ Click **Create bucket**.
 
 ### Step 8 — Server Access Logging
 
-1. Create a **second** bucket, same region (`us-east-1`), e.g. `menniboe-farm-s3-lab-logs`. Defaults are fine (Block Public Access ON, versioning not required).
+1. Create a **second** bucket, same region (`us-east-1`), e.g. `farm-s3-lab-logs`. Defaults are fine (Block Public Access ON, versioning not required).
 2. Main bucket → **Properties** → **Server access logging** → **Edit** → **Enable**.
 3. Target bucket: the new logging bucket. Target prefix: optional (e.g. `logs/`).
 4. Log object key format: default.

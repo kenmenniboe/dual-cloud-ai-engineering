@@ -83,7 +83,7 @@ Terraform uses one language and workflow across AWS, Azure, Google Cloud and hun
 
 **Exam clues:** "auditing who changed infrastructure", "reusing a standard configuration across teams", "consistent environments" → IaC benefits. "Running the same configuration again changes nothing" → declarative / idempotent. "One workflow for many providers" → multi-cloud, service-agnostic.
 
-**Menniboe Farm:** The farm's administrator once built the orders site by hand, and the test copy ended up with a different instance size because nobody remembered the original choice. Now test and live are built from the same `.tf` file in Git, and "who changed the server size?" is one line of Git history.
+**The farm:** The farm's administrator once built the orders site by hand, and the test copy ended up with a different instance size because nobody remembered the original choice. Now test and live are built from the same `.tf` file in Git, and "who changed the server size?" is one line of Git history.
 
 ---
 
@@ -144,7 +144,7 @@ The AWS provider's source is `hashicorp/aws` (namespace/name). If the source is 
 
 **Exam clues:** "who maintains this provider" → tiers. "How does Terraform know which provider builds a resource" → the resource type prefix. "Prevent breaking changes from a new major version" → `~>`.
 
-**Menniboe Farm:** One project manages the farm's AWS server and its GitHub repository. The same Terraform core loads `hashicorp/aws` and `integrations/github`, and one `terraform init` downloads both.
+**The farm:** One project manages the farm's AWS server and its GitHub repository. The same Terraform core loads `hashicorp/aws` and `integrations/github`, and one `terraform init` downloads both.
 
 ---
 
@@ -175,7 +175,7 @@ Think of a theater production: `init` sets up the stage (props = providers), `fm
 
 **Exam clues:** "new provider added, plan fails, provider not installed" → rerun `init`. "Check formatting in a pipeline" → `fmt -check`. "Check configuration without contacting the cloud" → `validate`. "Preview changes" → `plan`. "Apply exactly what was reviewed" → `apply tfplan`.
 
-**Menniboe Farm:** Changing the orders server from t3.micro to t3.small, the administrator runs `plan` first, sees `~ update in-place`, and gets the farm manager's approval for a short restart. A later change shows `-/+ must be replaced`, so it's scheduled after the morning orders.
+**The farm:** Changing the orders server from t3.micro to t3.small, the administrator runs `plan` first, sees `~ update in-place`, and gets the farm manager's approval for a short restart. A later change shows `-/+ must be replaced`, so it's scheduled after the morning orders.
 
 ---
 
@@ -208,7 +208,7 @@ Region is separate from credentials: keys prove who you are, region says where t
 
 **Exam clues:** "never store credentials in configuration" → env vars, profiles, roles. "Terraform built in the wrong account" → credential precedence / leftover env vars.
 
-**Menniboe Farm:** A helper pushed an early `main.tf` with a pasted access key to a public repo, and AWS sent a compromised-key warning within the hour. The farm's administrator deleted that key, created a dedicated `terraform-farm` IAM user with only EC2 permissions, stored its key with `aws configure --profile`, and changed the provider block to reference the profile name.
+**The farm:** A helper pushed an early `main.tf` with a pasted access key to a public repo, and AWS sent a compromised-key warning within the hour. The farm's administrator deleted that key, created a dedicated `terraform-farm` IAM user with only EC2 permissions, stored its key with `aws configure --profile`, and changed the provider block to reference the profile name.
 
 ---
 

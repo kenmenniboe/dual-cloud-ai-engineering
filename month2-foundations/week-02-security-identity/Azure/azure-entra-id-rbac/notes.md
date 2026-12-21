@@ -114,9 +114,9 @@ Companies that still run AD DS use **Microsoft Entra Connect** (or the lighter *
 
 Older apps that only speak Kerberos or LDAP can't use Entra ID directly. **Microsoft Entra Domain Services** provides Microsoft-managed domain controllers in Azure for those lift-and-shift apps.
 
-### Menniboe Farm story
+### The farm story
 
-Menniboe Farm signs up and receives the tenant `examplefarm.onmicrosoft.com`, then verifies `example.com` so staff sign in with their real email. It creates Prod and Dev subscriptions, both trusting the same tenant. With no office servers, the farm goes cloud-only and skips AD DS.
+The farm signs up and receives the tenant `examplefarm.onmicrosoft.com`, then verifies `example.com` so staff sign in with their real email. It creates Prod and Dev subscriptions, both trusting the same tenant. With no office servers, the farm goes cloud-only and skips AD DS.
 
 ---
 
@@ -144,7 +144,7 @@ Deleting a user is a **soft delete for 30 days**. The user moves to **Deleted us
 
 **User Administrator** is the least-privilege role for managing users. Global Administrator is far more power than onboarding needs.
 
-### Menniboe Farm story
+### The farm story
 
 Each spring the farm bulk-creates seasonal pickers with department `Harvest` and usage location `US`. In the fall it blocks their sign-in instead of deleting them, so the accounts can be switched back on next season.
 
@@ -172,7 +172,7 @@ A dynamic rule such as `(user.department -eq "Harvest")` keeps a group current o
 
 **Owners** manage a group's membership without an admin role. A group that will hold an Entra admin role must be marked **role-assignable at creation**; this needs P1 and can't be changed later. A deleted Microsoft 365 group can be restored for 30 days; **a deleted Security group can't be restored**.
 
-### Menniboe Farm story
+### The farm story
 
 A dynamic Security group `grp-harvest` with the rule `user.department -eq "Harvest"` picks up spring pickers automatically. A second dynamic Security group with a device rule collects every Windows laptop. Office staff share a Microsoft 365 group for their inbox and Teams workspace.
 
@@ -205,7 +205,7 @@ A license bundles **service plans** (Exchange, Teams, SharePoint, and others) th
 > [!WARNING]
 > A tenant created by signing up for Azure with a **personal email** gets Entra ID Free, and its premium trial runs through a Microsoft checkout that asks for **payment details**. At the time of these notes, it became a paid subscription after 30 days unless cancelled.
 
-### Menniboe Farm story
+### The farm story
 
 Microsoft 365 licenses are assigned to the dynamic `grp-harvest` group. Pickers bulk-created with department `Harvest` and usage location `US` are licensed within minutes. One picker missing a usage location shows as an error on the group until the field is set and the group is reprocessed.
 
@@ -239,7 +239,7 @@ The **Guest Inviter** role lets a non-admin send invitations. **Cross-tenant acc
 
 **B2B is for partners; Microsoft Entra External ID is for customers.** Letting the public sign up for your app is **CIAM (Customer Identity and Access Management)**. Azure AD B2C (Business-to-Consumer) closed to new customers on May 1, 2025.
 
-### Menniboe Farm story
+### The farm story
 
 A crop consultant from Fieldwise is invited as a guest and signs in with her Fieldwise account. Adding `fieldwise.com` to the collaboration allow list limits invitations to approved partners. When her contract ends, her guest account is deleted; her Fieldwise account is untouched.
 
@@ -267,7 +267,7 @@ Methods include Microsoft Authenticator, email, mobile phone (**SMS (Short Messa
 
 Regular users need **P1**. On a Free tenant, the Password reset blade shows only an upgrade page. Users register at `aka.ms/ssprsetup` and reset at `aka.ms/sspr`.
 
-### Menniboe Farm story
+### The farm story
 
 SSPR is scoped to one group containing both Harvest and Office staff and requires the Authenticator app. A picker who forgets her password on a Saturday resets it from her phone in minutes instead of waiting until Monday.
 
@@ -293,7 +293,7 @@ On the farm, Entra roles are the front office managing staff files; Azure roles 
 
 Classic Service Administrator and Co-Administrator roles were retired on August 31, 2024.
 
-### Menniboe Farm story
+### The farm story
 
 The office manager holds **User Administrator** to onboard pickers but has no resource access. The IT contractor holds **Contributor** on Prod but can't create users. When the subscription's only Owner leaves, the farm's administrator elevates access, assigns a new Owner, and turns elevation off.
 
@@ -327,7 +327,7 @@ Service-specific roles narrow scope further: Virtual Machine Contributor, Networ
 
 Custom roles are created from **Access control (IAM) → Add → Add custom role** (clone, start from scratch, or JSON). Azure custom roles need no license; custom Entra roles need P1. Creating a role assignment requires `Microsoft.Authorization/roleAssignments/write`, held only by Owner, User Access Administrator and Role Based Access Control Administrator, which is why a Contributor can't grant access to anyone.
 
-### Menniboe Farm story
+### The farm story
 
 The harvest app's VM has a managed identity with **Storage Blob Data Contributor** on the yield-reports container, so it writes reports without stored keys. The IT contractor (Contributor) can manage the storage account but can't read the reports.
 
@@ -353,7 +353,7 @@ Scope decides **how far access reaches**. The hierarchy runs from management gro
 
 **Check access** on any IAM blade shows every role and deny assignment affecting a user, group or managed identity at that scope, including inherited ones, and the **Group assignment** column names the group that grants it. **View my access** does the same for yourself. New assignments can take a few minutes to apply. **Resource locks** are governance, not RBAC; a delete lock stops even an Owner.
 
-### Menniboe Farm story
+### The farm story
 
 `grp-advisors` holds Reader at the subscription, while `grp-ops` holds Contributor only on `rg-harvest-prod`. A consultant added to both gets Contributor in that one resource group and Reader everywhere else. Removing her from `grp-ops` returns her to Reader without editing a single assignment.
 
@@ -499,7 +499,7 @@ Selecting **Activate** opened a Microsoft checkout that required payment details
 | Properties | First / Last name | e.g. Ana / Harvest |
 | Properties | User type | Member |
 | Properties | Job title, Department | From table |
-| Properties | Company name | `Menniboe Farm` |
+| Properties | Company name | `the farm` |
 | Properties → Settings | **Usage location** | From table |
 | Assignments | — | Leave empty |
 | Review + create | — | Create |
@@ -547,7 +547,7 @@ Each group has an **Object Id** (GUID). Role assignments store this ID, not the 
 | Basics | Email | A second email address you own |
 | Basics | Display name | `Fieldwise Consultant` |
 | Basics | Send invite message | Checked |
-| Basics | Message | `Welcome to the Menniboe Farm crop-data project.` |
+| Basics | Message | `Welcome to the farm crop-data project.` |
 | Properties | User type | Guest |
 | Properties | Job title / Company | `Crop Consultant` / `Fieldwise` |
 | Properties → Settings | Usage location | United States |

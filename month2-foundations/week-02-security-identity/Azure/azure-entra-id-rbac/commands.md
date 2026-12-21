@@ -69,12 +69,12 @@ az ad user create --display-name 'Mia Office' --user-principal-name "mia.office@
 
 # Set Properties-tab fields through Microsoft Graph
 az rest --method patch --url "https://graph.microsoft.com/v1.0/users/ana.harvest@$DOMAIN" \
-  --body '{"givenName":"Ana","surname":"Harvest","jobTitle":"Picker","department":"Harvest","companyName":"Menniboe Farm","usageLocation":"US"}'
+  --body '{"givenName":"Ana","surname":"Harvest","jobTitle":"Picker","department":"Harvest","companyName":"the farm","usageLocation":"US"}'
 # Joe: usage location left blank on purpose
 az rest --method patch --url "https://graph.microsoft.com/v1.0/users/joe.picker@$DOMAIN" \
-  --body '{"givenName":"Joe","surname":"Picker","jobTitle":"Picker","department":"Harvest","companyName":"Menniboe Farm"}'
+  --body '{"givenName":"Joe","surname":"Picker","jobTitle":"Picker","department":"Harvest","companyName":"the farm"}'
 az rest --method patch --url "https://graph.microsoft.com/v1.0/users/mia.office@$DOMAIN" \
-  --body '{"givenName":"Mia","surname":"Office","jobTitle":"Office Manager","department":"Office","companyName":"Menniboe Farm","usageLocation":"US"}'
+  --body '{"givenName":"Mia","surname":"Office","jobTitle":"Office Manager","department":"Office","companyName":"the farm","usageLocation":"US"}'
 
 # Verify (usageLocation must be selected explicitly)
 az rest --method get \

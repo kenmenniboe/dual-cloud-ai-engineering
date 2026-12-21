@@ -459,7 +459,7 @@ Resource Group: Create a new one or use an existing one
 Name: This becomes your temporary website URL
 Example:
 Code
-menniboe-demo.azurewebsites.net
+farm-demo.azurewebsites.net
 
 
 Runtime stack: Choose what you want (HTML, .NET, Node, etc.)
@@ -592,7 +592,7 @@ Azure Portal → Create a Resource → App Service → Create
 Basics tab
 Subscription: your subscription
 Resource Group: create or select
-Name: menniboe-demo (or any name)
+Name: farm-demo (or any name)
 Publish: Code
 Runtime stack: HTML / .NET / Node — your choice
 Region: closest region
@@ -606,7 +606,7 @@ Deployment takes ~30–60 seconds.
 App Service → Overview → URL
 Example:
 Code
-https://menniboe-demo.azurewebsites.net
+https://farm-demo.azurewebsites.net
 
 Load it in a browser.
 You should see the Azure default page.
@@ -636,7 +636,7 @@ Add the following:
 CNAME Record
 Type: CNAME
 Host: www
-Value: menniboe-demo.azurewebsites.net
+Value: farm-demo.azurewebsites.net
 TTL: Automatic
 TXT Record
 Type: TXT

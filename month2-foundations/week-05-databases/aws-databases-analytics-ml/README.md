@@ -1,6 +1,6 @@
 # AWS Databases, Data and Analytics, and Machine Learning
 
-AWS Solutions Architect Associate (SAA-C03): Stephane Maarek course Sections 21–23. Running theme: **Menniboe Farm**, a farm business that grows into a regional co-op.
+AWS Solutions Architect Associate (SAA-C03): Stephane Maarek course Sections 21–23. Running theme: **the farm**, a farm business that grows into a regional co-op.
 
 ![Day architecture overview](images/diagrams/00-day2-overview.svg)
 

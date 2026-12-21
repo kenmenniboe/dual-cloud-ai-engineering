@@ -2,7 +2,7 @@
 
 Reference guide for Sections 24–25: CloudWatch, EventBridge, CloudTrail, AWS Config, Organizations, SCPs, IAM conditions, policy evaluation, permission boundaries, IAM Identity Center, Directory Service and Control Tower. Four console-first labs are included, each with full redo steps, the real screenshots, and the errors hit along the way.
 
-Running example: **Menniboe Farm**, a farm business (goats, pigs, chickens, tilapia ponds, rubber trees, vegetables) with an online store and order system on AWS.
+Running example: **the farm**, a farm business (goats, pigs, chickens, tilapia ponds, rubber trees, vegetables) with an online store and order system on AWS.
 
 > [!NOTE]
 > All labs ran in **us-east-1** and were fully torn down afterwards. Console screens reflect the October 2026 layouts (EventBridge rules now live inside each event bus, the IAM Policy Simulator has a new layout, CloudWatch alarms offer a Logs data source).
@@ -104,7 +104,7 @@ The day answers two questions:
 
 | Term | Meaning |
 |---|---|
-| Namespace | The folder a metric lives in: `AWS/EC2`, `AWS/SQS`, or custom such as `MenniboeFarm/Orders` |
+| Namespace | The folder a metric lives in: `AWS/EC2`, `AWS/SQS`, or custom such as `Farm/Orders` |
 | Dimension | An attribute that narrows a metric: `InstanceId`, `AutoScalingGroupName`, `Environment` (up to 30) |
 | Timestamp | Every data point has one |
 | Dashboard | Graphs of metrics, can combine Regions and accounts |
@@ -139,7 +139,7 @@ The day answers two questions:
 - *Faster Auto Scaling response* → detailed monitoring.
 - *Near-real-time metrics to a third party or S3* → Metric Streams via Firehose.
 
-**Menniboe Farm.** CPU for the orders server appears automatically. RAM comes from the CloudWatch agent, and open orders become a custom metric `MenniboeFarm/Orders → OpenOrders`.
+**The farm.** CPU for the orders server appears automatically. RAM comes from the CloudWatch agent, and open orders become a custom metric `Farm/Orders → OpenOrders`.
 
 ## Module 2 CloudWatch Logs and the agent
 
@@ -148,7 +148,7 @@ The day answers two questions:
 **What it is.** A central store for text logs from applications and AWS services.
 
 **Key facts**
-- **Log group**: usually one per application (`/menniboe/orders-api`). **Log stream**: one per source inside the group (an instance, container or file).
+- **Log group**: usually one per application (`/farm/orders-api`). **Log stream**: one per source inside the group (an instance, container or file).
 - **Retention**: 1 day to 10 years, or never expire. The default is **never expire**, which quietly costs money.
 - Encrypted by default; you can use your own KMS key.
 - Sources: SDK and agent, Lambda (automatic), ECS, Elastic Beanstalk, VPC Flow Logs, API Gateway, CloudTrail, Route 53 query logs.
@@ -186,7 +186,7 @@ The day answers two questions:
 - *RAM and logs from EC2 and on premises* → the agent.
 - *Metric filter did not count old errors* → filters are not retroactive.
 
-**Menniboe Farm.** `ERROR payment failed` lines become a `PaymentFailures` metric (built in Lab 1). A subscription filter streams every line to Firehose → S3, and Logs Insights answers "which customers hit errors today?"
+**The farm.** `ERROR payment failed` lines become a `PaymentFailures` metric (built in Lab 1). A subscription filter streams every line to Firehose → S3, and Logs Insights answers "which customers hit errors today?"
 
 ## Module 3 CloudWatch Alarms
 
@@ -229,7 +229,7 @@ aws cloudwatch set-alarm-state --alarm-name "MyAlarm" --state-value ALARM --stat
 - *Reduce alarm noise / combine conditions* → composite alarm.
 - *Alert on a pattern in logs* → metric filter → alarm.
 
-**Menniboe Farm.** If the tilapia pond monitor's host fails, a recover alarm brings it back with the same Elastic IP so sensors keep reporting. A composite alarm pages the owner only when `PaymentFailures` **and** order latency are both high.
+**The farm.** If the tilapia pond monitor's host fails, a recover alarm brings it back with the same Elastic IP so sensors keep reporting. A composite alarm pages the owner only when `PaymentFailures` **and** order latency are both high.
 
 ## Module 4 Amazon EventBridge
 
@@ -262,7 +262,7 @@ aws cloudwatch set-alarm-state --alarm-name "MyAlarm" --state-value ALARM --stat
 - *Receive events from a SaaS app* → partner event bus.
 - *Re-process past events* → archive and replay.
 
-**Menniboe Farm.** A nightly schedule totals egg sales with Lambda; an event-pattern rule emails the owner when anyone calls `TerminateInstances` on the pond monitor.
+**The farm.** A nightly schedule totals egg sales with Lambda; an event-pattern rule emails the owner when anyone calls `TerminateInstances` on the pond monitor.
 
 ## Module 5 CloudWatch Insights family
 
@@ -284,7 +284,7 @@ aws cloudwatch set-alarm-state --alarm-name "MyAlarm" --state-value ALARM --stat
 | Containers, serverless and classic apps covered | Application Insights limited to supported stacks |
 | Output works with normal alarms | Contributor Insights needs structured logs |
 
-**Menniboe Farm.** Container Insights shows the Fargate store's task memory creeping up before a crash; Contributor Insights on ALB logs reveals one IP hammering the order-chicks page.
+**The farm.** Container Insights shows the Fargate store's task memory creeping up before a crash; Contributor Insights on ALB logs reveals one IP hammering the order-chicks page.
 
 ## Module 6 AWS CloudTrail
 
@@ -321,7 +321,7 @@ aws cloudwatch set-alarm-state --alarm-name "MyAlarm" --state-value ALARM --stat
 - *Unusual burst of API activity* → CloudTrail Insights.
 - *Notify when a specific API is called* → CloudTrail → EventBridge → SNS.
 
-**Menniboe Farm.** The product-photos bucket disappears; CloudTrail shows `DeleteBucket` by `intern-01` from a specific IP at 3:14 p.m.
+**The farm.** The product-photos bucket disappears; CloudTrail shows `DeleteBucket` by `intern-01` from a specific IP at 3:14 p.m.
 
 ## Module 7 AWS Config
 
@@ -350,7 +350,7 @@ aws cloudwatch set-alarm-state --alarm-name "MyAlarm" --state-value ALARM --stat
 - *How did a resource's configuration change over time?* → Config timeline.
 - *Prevent the action entirely* → IAM or SCP, not Config.
 
-**Menniboe Farm.** `restricted-ssh` flags the pond monitor's security group, SSM Automation removes the open rule, and the timeline names who opened it (built in Lab 3).
+**The farm.** `restricted-ssh` flags the pond monitor's security group, SSM Automation removes the open rule, and the timeline names who opened it (built in Lab 3).
 
 ## CloudWatch vs CloudTrail vs Config
 
@@ -420,7 +420,7 @@ Region-restriction SCP pattern:
 - *SCP not restricting the management account* → by design.
 - *Share RI discounts across accounts* → consolidated billing.
 
-**Menniboe Farm.** A Prod OU SCP denies `cloudtrail:StopLogging`, so even a Prod admin cannot switch off auditing.
+**The farm.** A Prod OU SCP denies `cloudtrail:StopLogging`, so even a Prod admin cannot switch off auditing.
 
 ## Module 9 IAM conditions and resource-based policies
 
@@ -436,7 +436,7 @@ Region-restriction SCP pattern:
 | `aws:SecureTransport` | Deny S3 requests not over HTTPS |
 
 > [!WARNING]
-> S3 ARNs: `s3:ListBucket` applies to the **bucket** (`arn:aws:s3:::menniboe-photos`), while `s3:GetObject` / `PutObject` apply to **objects** (`arn:aws:s3:::menniboe-photos/*`). Mixing them up is a classic Access Denied cause.
+> S3 ARNs: `s3:ListBucket` applies to the **bucket** (`arn:aws:s3:::farm-photos`), while `s3:GetObject` / `PutObject` apply to **objects** (`arn:aws:s3:::farm-photos/*`). Mixing them up is a classic Access Denied cause.
 
 **Assume a role vs resource-based policy**
 
@@ -455,7 +455,7 @@ Cross-account access needs an allow on **both sides**: the caller's identity pol
 | Resource policies keep caller permissions | Not every service supports resource policies |
 | `aws:PrincipalOrgID` simplifies org sharing | Roles need trust and permission policies |
 
-**Menniboe Farm.** The accounting Lambda reads its own DynamoDB ledger and writes invoices to the store account's bucket using a bucket policy that allows the farm's org ID, so it never switches identity.
+**The farm.** The accounting Lambda reads its own DynamoDB ledger and writes invoices to the store account's bucket using a bucket policy that allows the farm's org ID, so it never switches identity.
 
 ## Module 10 Policy evaluation and permission boundaries
 
@@ -485,7 +485,7 @@ Cross-account access needs an allow on **both sides**: the caller's identity pol
   "Effect": "Allow",
   "Action": "iam:CreateRole",
   "Resource": "*",
-  "Condition": { "StringEquals": { "iam:PermissionsBoundary": "arn:aws:iam::<account-id>:policy/menniboe-dev-boundary" } }
+  "Condition": { "StringEquals": { "iam:PermissionsBoundary": "arn:aws:iam::<account-id>:policy/farm-dev-boundary" } }
 }
 ```
 
@@ -508,7 +508,7 @@ Cross-account access needs an allow on **both sides**: the caller's identity pol
 - *User has AdministratorAccess but is still denied* → check SCP, boundary, explicit deny.
 - *Limit one user* → boundary. *Limit a whole account* → SCP.
 
-**Menniboe Farm.** A contractor can create Lambda execution roles, but a boundary limits every role to Lambda, CloudWatch Logs and the orders table (proven in Lab 4).
+**The farm.** A contractor can create Lambda execution roles, but a boundary limits every role to Lambda, CloudWatch Logs and the orders table (proven in Lab 4).
 
 ## Module 11 IAM Identity Center
 
@@ -536,7 +536,7 @@ Cross-account access needs an allow on **both sides**: the caller's identity pol
 - *Same permissions for a team across accounts* → permission set.
 - *Customers signing in to your app* → Amazon Cognito, not Identity Center.
 
-**Menniboe Farm.** The farm manager, store developer and accountant sign in once with their Entra ID logins; the developer gets *DeveloperAccess* in Dev, the accountant *Billing* in the management account.
+**The farm.** The farm manager, store developer and accountant sign in once with their Entra ID logins; the developer gets *DeveloperAccess* in Dev, the accountant *Billing* in the management account.
 
 ## Module 12 AWS Directory Service
 
@@ -565,7 +565,7 @@ Cross-account access needs an allow on **both sides**: the caller's identity pol
 - *Cheap basic AD, no on-prem* → Simple AD.
 - *FSx for Windows or RDS SQL Server with Windows auth* → Managed Microsoft AD.
 
-**Menniboe Farm.** AD Connector lets office staff sign in to WorkSpaces with existing logins; moving to Managed Microsoft AD later adds FSx shares and resilience.
+**The farm.** AD Connector lets office staff sign in to WorkSpaces with existing logins; moving to Managed Microsoft AD later adds FSx shares and resilience.
 
 ## Module 13 AWS Control Tower
 
@@ -597,7 +597,7 @@ Controls are also grouped by guidance: mandatory, strongly recommended, elective
 - *Automate new accounts with baselines* → Account Factory.
 - *Organizations vs Control Tower* → Organizations is the engine; Control Tower is the governance autopilot.
 
-**Menniboe Farm.** For a second site and an online feed shop, Account Factory creates `feed-shop-prod` with the standard VPC and controls, and all logs land in Log Archive.
+**The farm.** For a second site and an online feed shop, Account Factory creates `feed-shop-prod` with the standard VPC and controls, and all logs land in Log Archive.
 
 ---
 
@@ -616,9 +616,9 @@ Controls are also grouped by guidance: mandatory, strongly recommended, elective
 
 | Step | Build | Feeds into |
 |---|---|---|
-| 1.1 | SNS topic `menniboe-alerts` | Alarm target (reused in Labs 2–3) |
+| 1.1 | SNS topic `farm-alerts` | Alarm target (reused in Labs 2–3) |
 | 1.2 | Email subscription | Where alerts land |
-| 1.3 | Log group `/menniboe/orders-api` | Stores the log lines |
+| 1.3 | Log group `/farm/orders-api` | Stores the log lines |
 | 1.4 | Metric filter `PaymentFailures` | Turns lines into a number |
 | 1.5 | CloudWatch alarm | Watches the number, notifies SNS |
 | 1.6 | CloudShell test logs | Triggers the chain |
@@ -633,8 +633,8 @@ Controls are also grouped by guidance: mandatory, strongly recommended, elective
 | Section | Setting | Value |
 |---|---|---|
 | Details | Type | **Standard** |
-| | Name | `menniboe-alerts` |
-| | Display name | `Menniboe Alerts` |
+| | Name | `farm-alerts` |
+| | Display name | `Farm Alerts` |
 | Encryption | | Off |
 | Access policy | Method | Basic (owner-only publishers and subscribers) |
 | Archive policy | | Off |
@@ -643,7 +643,7 @@ Controls are also grouped by guidance: mandatory, strongly recommended, elective
 | Active tracing | | Don't use |
 
 > [!WARNING]
-> **Error caught before Create:** the form was on **FIFO** (name preview showed `menniboe-alerts.fifo`). FIFO topics deliver only to SQS, so email would be impossible, and topic type cannot be changed after creation. **Fix:** switch Type to **Standard**.
+> **Error caught before Create:** the form was on **FIFO** (name preview showed `farm-alerts.fifo`). FIFO topics deliver only to SQS, so email would be impossible, and topic type cannot be changed after creation. **Fix:** switch Type to **Standard**.
 
 ![SNS topic created](images/screenshots/lab1-01-sns-topic.png)
 
@@ -675,7 +675,7 @@ Open the *AWS Notification - Subscription Confirmation* email and click the link
 
 | Setting | Value |
 |---|---|
-| Log group name | `/menniboe/orders-api` |
+| Log group name | `/farm/orders-api` |
 | Retention | **1 day** |
 | Log class | **Standard** |
 | KMS key ARN | Empty |
@@ -686,7 +686,7 @@ Open the *AWS Notification - Subscription Confirmation* email and click the link
 > **Infrequent Access** log class does not support metric filters and cannot be changed later. Choose **Standard**.
 
 > [!TIP]
-> The leading `/` is a naming convention, not a requirement. It mirrors AWS's own `/aws/lambda/...` groups, enables prefix search, and lets one IAM statement cover a family: `arn:aws:logs:us-east-1:<account-id>:log-group:/menniboe/*`.
+> The leading `/` is a naming convention, not a requirement. It mirrors AWS's own `/aws/lambda/...` groups, enables prefix search, and lets one IAM statement cover a family: `arn:aws:logs:us-east-1:<account-id>:log-group:/farm/*`.
 
 ![Log group created](images/screenshots/lab1-03-log-group.png)
 
@@ -720,7 +720,7 @@ Expected: **2 matches out of 3**.
 | Setting | Value |
 |---|---|
 | Filter name | `PaymentFailuresFilter` |
-| Metric namespace | Create new → `MenniboeFarm/Orders` |
+| Metric namespace | Create new → `Farm/Orders` |
 | Metric name | `PaymentFailures` |
 | Metric value | `1` |
 | Default value | `0` |
@@ -746,7 +746,7 @@ Expected: **2 matches out of 3**.
 |---|---|---|
 | Data source | | **Metrics** (Logs = new log-query alarms; Alarms = composite) |
 | Type | | Classic (not PromQL) |
-| Metric | Namespace / name | `MenniboeFarm/Orders` / `PaymentFailures` |
+| Metric | Namespace / name | `Farm/Orders` / `PaymentFailures` |
 | | Statistic | **Sum** |
 | | Period | **1 minute** |
 | Conditions | Threshold type | Static |
@@ -766,17 +766,17 @@ Expected: **2 matches out of 3**.
 
 | Notification | Trigger | Topic |
 |---|---|---|
-| #1 | In alarm | Existing → `menniboe-alerts` |
-| #2 | OK | Existing → `menniboe-alerts` |
+| #1 | In alarm | Existing → `farm-alerts` |
+| #2 | OK | Existing → `farm-alerts` |
 
 Lambda, Auto Scaling, EC2, Systems Manager and Investigation actions: none.
 
 > [!WARNING]
-> First attempt had only the In-alarm notification. **Fix:** Add notification → OK → `menniboe-alerts`.
+> First attempt had only the In-alarm notification. **Fix:** Add notification → OK → `farm-alerts`.
 
 ![Both notifications](images/screenshots/lab1-08-alarm-notifications.png)
 
-**Page 3:** name `Menniboe-PaymentFailures-High`, description `3 or more payment failures in 1 minute on /menniboe/orders-api`, tag `Project` = `day3-lab`. Include tags in actions: disabled.
+**Page 3:** name `Farm-PaymentFailures-High`, description `3 or more payment failures in 1 minute on /farm/orders-api`, tag `Project` = `day3-lab`. Include tags in actions: disabled.
 
 **Page 4:** Preview and create → Create alarm.
 
@@ -789,7 +789,7 @@ Lambda, Auto Scaling, EC2, Systems Manager and Investigation actions: none.
 There is no console button for writing log events. Open **CloudShell** (us-east-1):
 
 ```bash
-aws logs create-log-stream --log-group-name /menniboe/orders-api --log-stream-name orders-api-test
+aws logs create-log-stream --log-group-name /farm/orders-api --log-stream-name orders-api-test
 NOW=$(date +%s%3N)
 cat > events.json <<EOF
 [
@@ -799,7 +799,7 @@ cat > events.json <<EOF
   {"timestamp": $((NOW+3000)),  "message": "ERROR payment failed order 2003"}
 ]
 EOF
-aws logs put-log-events --log-group-name /menniboe/orders-api --log-stream-name orders-api-test --log-events file://events.json
+aws logs put-log-events --log-group-name /farm/orders-api --log-stream-name orders-api-test --log-events file://events.json
 ```
 
 Success = only `nextSequenceToken` returned, no `rejectedLogEventsInfo`.
@@ -835,7 +835,7 @@ Success = only `nextSequenceToken` returned, no `rejectedLogEventsInfo`.
 
 ![Lab 2 overview](images/diagrams/lab2-cloudtrail-eventbridge-sns.svg)
 
-**What we're building:** a CloudTrail trail archiving API calls to S3, an EventBridge rule matching `AuthorizeSecurityGroupIngress`, and the `menniboe-alerts` topic as target.
+**What we're building:** a CloudTrail trail archiving API calls to S3, an EventBridge rule matching `AuthorizeSecurityGroupIngress`, and the `farm-alerts` topic as target.
 
 **What we hope to prove:** "who did what" can page you in near real time, with who, which security group and which IP in the alert.
 
@@ -856,7 +856,7 @@ Success = only `nextSequenceToken` returned, no `rejectedLogEventsInfo`.
 
 | Setting | Value |
 |---|---|
-| Trail name | `menniboe-audit-trail` (console trails are multi-region) |
+| Trail name | `farm-audit-trail` (console trails are multi-region) |
 | Enable for all accounts in my organization | Unchecked / greyed out |
 | Storage location | Create new S3 bucket |
 | Trail log bucket | `day3-lab-aws-cloudtrail-logs-xyz` (globally unique; suffix added) |
@@ -900,7 +900,7 @@ Success = only `nextSequenceToken` returned, no `rejectedLogEventsInfo`.
 
 | Setting | Value |
 |---|---|
-| Name | `menniboe-sg-ingress-alert` |
+| Name | `farm-sg-ingress-alert` |
 | Description | `Email when any security group inbound rule is added` |
 | Event bus | default |
 | Enable the rule | On |
@@ -929,7 +929,7 @@ Success = only `nextSequenceToken` returned, no `rejectedLogEventsInfo`.
 |---|---|
 | Target type | AWS service → **SNS topic** |
 | Target location | Target in this account |
-| Topic | `menniboe-alerts` |
+| Topic | `farm-alerts` |
 | Permissions | Use execution role → Create default role (`Amazon_EventBridge_Invoke_Sns_...`) |
 | Target input | Matched events |
 | Retry policy | 24 h / 185 attempts |
@@ -952,7 +952,7 @@ Success = only `nextSequenceToken` returned, no `rejectedLogEventsInfo`.
 
 | Setting | Value |
 |---|---|
-| Name | `menniboe-lab-sg` |
+| Name | `farm-lab-sg` |
 | Description | `Day 3 lab test SG - safe to delete` |
 | VPC | Default VPC |
 | Inbound rules | None |
@@ -1143,7 +1143,7 @@ Fallback: select the resource → **Remediate** (manual trigger, same document a
 
 ### Step 3.6 Verify the fix in three places
 
-**1. The resource:** EC2 → Security Groups → `menniboe-lab-sg` → Inbound rules: *No security group rules found*.
+**1. The resource:** EC2 → Security Groups → `farm-lab-sg` → Inbound rules: *No security group rules found*.
 
 ![SG rules removed](images/screenshots/lab3-10-sg-rules-removed.png)
 
@@ -1176,8 +1176,8 @@ Fallback: select the resource → **Remediate** (manual trigger, same document a
 
 | Step | Build | Feeds into |
 |---|---|---|
-| 4.1 | Boundary policy `menniboe-dev-boundary` | Maximum for capped identities |
-| 4.2 | Role `menniboe-dev-test-role` + boundary | An admin that is not really an admin |
+| 4.1 | Boundary policy `farm-dev-boundary` | Maximum for capped identities |
+| 4.2 | Role `farm-dev-test-role` + boundary | An admin that is not really an admin |
 | 4.3 | IAM Policy Simulator | Allowed / denied and why |
 | 4.4 | Switch Role | Real denials in the real console |
 
@@ -1211,7 +1211,7 @@ Fallback: select the resource → **Remediate** (manual trigger, same document a
 
 | Setting | Value |
 |---|---|
-| Policy name | `menniboe-dev-boundary` |
+| Policy name | `farm-dev-boundary` |
 | Description | `Permission boundary - caps any identity to S3 and CloudWatch read (Day 3 lab)` |
 | Tags | `Project` = `day3-lab` |
 
@@ -1230,12 +1230,12 @@ Summary: CloudWatch (Full: List, Limited: Read) and S3 (Limited: List, Read); th
 | Trusted entity | Type | AWS account → This account |
 | | Require external ID / MFA | Off / Off |
 | Add permissions | Policy | `AdministratorAccess` |
-| | Set permissions boundary | **Use a permissions boundary** → `menniboe-dev-boundary` |
-| Name | Role name | `menniboe-dev-test-role` |
-| | Description | `Test role - AdministratorAccess capped by menniboe-dev-boundary (Day 3 lab)` |
+| | Set permissions boundary | **Use a permissions boundary** → `farm-dev-boundary` |
+| Name | Role name | `farm-dev-test-role` |
+| | Description | `Test role - AdministratorAccess capped by farm-dev-boundary (Day 3 lab)` |
 
 > [!WARNING]
-> **Error:** the role was created with **Permissions boundary (not set)**, making it a real full admin. **Fix:** role page → Permissions boundary → **Set permissions boundary** → `menniboe-dev-boundary`. The summary must show two entries: AdministratorAccess (permissions policy) and the boundary.
+> **Error:** the role was created with **Permissions boundary (not set)**, making it a real full admin. **Fix:** role page → Permissions boundary → **Set permissions boundary** → `farm-dev-boundary`. The summary must show two entries: AdministratorAccess (permissions policy) and the boundary.
 
 ![Boundary set on role](images/screenshots/lab4-02-boundary-set-on-role.png)
 
@@ -1251,7 +1251,7 @@ Summary: CloudWatch (Full: List, Limited: Read) and S3 (Limited: List, Read); th
 
 ![Simulator with boundary None](images/screenshots/lab4-05-simulator-boundary-none.png)
 
-| Action | Boundary = None | Boundary = menniboe-dev-boundary |
+| Action | Boundary = None | Boundary = farm-dev-boundary |
 |---|---|---|
 | `s3:ListAllMyBuckets` | Allowed | Allowed (explicit allow in 1 statement) |
 | `iam:CreateUser` | Allowed | **Denied** (implicitly denied by a permissions boundary) |
@@ -1266,7 +1266,7 @@ Summary: CloudWatch (Full: List, Limited: Read) and S3 (Limited: List, Read); th
 | Field | Value |
 |---|---|
 | Account ID | Account ID or alias |
-| IAM role name | `menniboe-dev-test-role` |
+| IAM role name | `farm-dev-test-role` |
 | Display name | `DEV-capped` |
 | Display color | Red |
 
@@ -1274,7 +1274,7 @@ The console immediately hit a denial loading the simulator:
 
 ![Switch role access denied](images/screenshots/lab4-06-switch-role-access-denied.png)
 
-*User: `arn:aws:sts::<account-id>:assumed-role/menniboe-dev-test-role/success-demo` — Action: `iam:ListRoles` — Context: **no permissions boundary allows the action**.*
+*User: `arn:aws:sts::<account-id>:assumed-role/farm-dev-test-role/success-demo` — Action: `iam:ListRoles` — Context: **no permissions boundary allows the action**.*
 
 S3 bucket list works (inside the boundary):
 
@@ -1299,11 +1299,11 @@ Reverse order of creation. Full CLI with verification is in [commands.md](comman
 
 | Order | Lab | Delete |
 |---|---|---|
-| T1 | 4 | Role `menniboe-dev-test-role` (detach AdministratorAccess, remove boundary) → policy `menniboe-dev-boundary` |
+| T1 | 4 | Role `farm-dev-test-role` (detach AdministratorAccess, remove boundary) → policy `farm-dev-boundary` |
 | T2 | 3 | Remediation → rule `restricted-ssh` → stop and delete recorder and delivery channel → bucket `config-bucket-day3-lab-xyz` → role `day3-lab-config-role` (optional: `AWSServiceRoleForConfig`) |
-| T3 | 2/3 | Security group `menniboe-lab-sg` |
-| T4 | 2 | Rule targets → rule `menniboe-sg-ingress-alert` → role `Amazon_EventBridge_Invoke_Sns_...` and its policy → trail `menniboe-audit-trail` → bucket `day3-lab-aws-cloudtrail-logs-xyz` |
-| T5 | 1 | Alarm → log group `/menniboe/orders-api` (takes the metric filter) → topic `menniboe-alerts` (takes the subscription) |
+| T3 | 2/3 | Security group `farm-lab-sg` |
+| T4 | 2 | Rule targets → rule `farm-sg-ingress-alert` → role `Amazon_EventBridge_Invoke_Sns_...` and its policy → trail `farm-audit-trail` → bucket `day3-lab-aws-cloudtrail-logs-xyz` |
+| T5 | 1 | Alarm → log group `/farm/orders-api` (takes the metric filter) → topic `farm-alerts` (takes the subscription) |
 | T6 | All | Verify: every check returns `[]`; S3 lists only the kept portfolio bucket |
 
 > [!IMPORTANT]

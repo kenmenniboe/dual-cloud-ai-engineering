@@ -120,7 +120,7 @@ A **storage account** is a named container created once, inside which four data 
 
 **Limits:** 250 accounts per region per subscription by default (raisable to 500); 5 PiB per Standard account by default.
 
-**Menniboe Farm:** pond photos go to Blob, the office's feed spreadsheets to a Files share, weighing-station messages to a Queue, and egg counts to a Table, all in one account. Payroll, which must stay private, gets its **own** account rather than tightening the shared one.
+**The farm:** pond photos go to Blob, the office's feed spreadsheets to a Files share, weighing-station messages to a Queue, and egg counts to a Table, all in one account. Payroll, which must stay private, gets its **own** account rather than tightening the shared one.
 
 ## Module 2 Creating an account tab by tab
 
@@ -180,7 +180,7 @@ Blob data roles: **Storage Blob Data Reader** (read, list), **Contributor** (rea
 > [!IMPORTANT]
 > **Owner or Contributor alone doesn't grant data access through Entra ID.** These roles include `listKeys`, so the portal quietly fetches an access key and uses Shared Key. The container's **Authentication method** toggle (Access key vs Microsoft Entra user account) shows the difference. Plain **Reader** can't list keys, so a Reader sees settings but no data. The fix is a **Storage Blob Data** role, not a bigger control-plane role.
 
-**Menniboe Farm:** the administrator (Owner) gets a permission error in Entra mode and fixes it with Storage Blob Data Contributor. The bookkeeper gets Storage Blob Data Reader on `farm-logs` only. The vet, outside the tenant, gets a SAS.
+**The farm:** the administrator (Owner) gets a permission error in Entra mode and fixes it with Storage Blob Data Contributor. The bookkeeper gets Storage Blob Data Reader on `farm-logs` only. The vet, outside the tenant, gets a SAS.
 
 ## Module 5 Access keys and Storage Explorer
 
@@ -375,12 +375,12 @@ Limits: Archive tier isn't supported on ZRS, GZRS or RA-GZRS. Premium block blob
 | Resource | Name |
 |---|---|
 | Resource group | `rg-storage-lab` |
-| Storage account | `menniboefarmlab4321` (Standard GPv2, LRS, East US) |
+| Storage account | `farmlab4321` (Standard GPv2, LRS, East US) |
 | Container | `pond-photos` |
 | Blob | `pond1/2026-12-04.jpg` |
 | Stored access policy | `vet-read` |
 | Legal hold tag | `dispute2027` |
-| Storage Explorer connection | `menniboe-key1` |
+| Storage Explorer connection | `farm-key1` |
 
 ---
 
@@ -412,7 +412,7 @@ Portal: search **Storage accounts → + Create** (creating from inside the resou
 |---|---|
 | Subscription | Your subscription |
 | Resource group | `rg-storage-lab` |
-| Storage account name | `menniboefarmlab` + 4 digits (e.g. `menniboefarmlab4321`) |
+| Storage account name | `farmlab` + 4 digits (e.g. `farmlab4321`) |
 | Region | (US) East US |
 | Primary service | Azure Blob Storage or Azure Data Lake Storage Gen 2 |
 | Primary workload | Leave on **Select…** (optional preset) |
@@ -556,7 +556,7 @@ Result: `pond1/2026-12-04.jpg`, Block blob, Hot (Inferred).
 Copy the blob URL from the blob's **Overview** tab and open it in a private browser window:
 
 ```
-https://menniboefarmlab4321.blob.core.windows.net/pond-photos/pond1/2026-12-04.jpg
+https://farmlab4321.blob.core.windows.net/pond-photos/pond1/2026-12-04.jpg
 ```
 
 ![PublicAccessNotPermitted](images/screenshots/07-anonymous-public-access-not-permitted.png)
@@ -591,12 +591,12 @@ Connect: **plug icon → Storage account or service → Connection string (Key o
 
 | Field | Value |
 |---|---|
-| Display name | `menniboe-key1` |
+| Display name | `farm-key1` |
 | Connection string | key1 connection string |
 
 ![Summary with key redacted](images/screenshots/10-storage-explorer-key-summary.png)
 
-**Connect.** Under **Emulator & Attached → Storage Accounts → menniboe-key1 (Key)**, all four services (Blob Containers, File Shares, Queues, Tables) appear, and the photo opens. The key reaches the whole account with no sign-in.
+**Connect.** Under **Emulator & Attached → Storage Accounts → farm-key1 (Key)**, all four services (Blob Containers, File Shares, Queues, Tables) appear, and the photo opens. The key reaches the whole account with no sign-in.
 
 ### Step 15 Entra ID as Owner without a data role
 
@@ -683,7 +683,7 @@ Result: `AuthenticationFailed`, "Signature did not match." Azure rebuilds the st
 |---|---|
 | `rw` | `sp` permissions |
 | `2026-12-05T01:18:59Z` / `2026-12-05T03:35:59Z` | `st` / `se`, in UTC |
-| `/blob/menniboefarmlab4321/pond-photos/pond1/2026-12-04.jpg` | Resource |
+| `/blob/farmlab4321/pond-photos/pond1/2026-12-04.jpg` | Resource |
 | `https` | `spr` |
 | `2026-02-06` | `sv` |
 | `b` | `sr` = blob |
@@ -705,7 +705,7 @@ Portal: **pond-photos → Settings → Shared access tokens** (or **…** on the
 List the container by adding the REST parameters to the end of the SAS URL:
 
 ```
-https://menniboefarmlab4321.blob.core.windows.net/pond-photos?<SAS>&restype=container&comp=list
+https://farmlab4321.blob.core.windows.net/pond-photos?<SAS>&restype=container&comp=list
 ```
 
 ![Container listing](images/screenshots/17-container-sas-list-blobs.png)
@@ -807,7 +807,7 @@ Result: `AuthenticationFailed`, "SAS identifier cannot be found for specified si
 The account SAS (same key1) with the blob path inserted still works:
 
 ```
-https://menniboefarmlab4321.blob.core.windows.net/pond-photos/pond1/2026-12-04.jpg?sv=...&ss=bq&srt=sco&sp=rl&...&sig=...
+https://farmlab4321.blob.core.windows.net/pond-photos/pond1/2026-12-04.jpg?sv=...&ss=bq&srt=sco&sp=rl&...&sig=...
 ```
 
 ![Account SAS still works](images/screenshots/24-account-sas-still-works.png)
@@ -903,7 +903,7 @@ Reverse order of creation:
 |---|---|---|
 | 1 | Clear the legal hold (remove tag `dispute2027`, Save) | pond-photos → Access policy |
 | 2 | Remove **Storage Blob Data Reader** (only the lab's assignment) | Storage account → IAM → Role assignments |
-| 3 | Detach `menniboe-key1` (removes the saved key from the Mac) | Storage Explorer → right-click → Detach |
+| 3 | Detach `farm-key1` (removes the saved key from the Mac) | Storage Explorer → right-click → Detach |
 | 4 | Delete `rg-storage-lab` (force delete unchecked) | Resource groups |
 | 5 | Verify by CLI | Cloud Shell (Bash, no storage) |
 

@@ -16,7 +16,7 @@
 <rect x="240" y="76" width="200" height="44" rx="4" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1"/>
 <text x="340.0" y="98.0" text-anchor="middle" dominant-baseline="central" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#444441">Tenant root group</text>
 <rect x="240" y="140" width="200" height="50" rx="4" fill="#EEEDFE" stroke="#534AB7" stroke-width="1"/>
-<text x="340.0" y="156.0" text-anchor="middle" dominant-baseline="central" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#3C3489">mg-menniboe-lab</text>
+<text x="340.0" y="156.0" text-anchor="middle" dominant-baseline="central" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#3C3489">mg-farm-lab</text>
 <text x="340.0" y="175.0" text-anchor="middle" dominant-baseline="central" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#534AB7">New management group</text>
 <rect x="240" y="210" width="200" height="50" rx="4" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1"/>
 <text x="340.0" y="226.0" text-anchor="middle" dominant-baseline="central" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#444441">Lab Subscription 1</text>

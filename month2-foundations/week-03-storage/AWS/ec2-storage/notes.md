@@ -249,11 +249,11 @@ Handled transparently via **KMS keys (AES-256)**, minimal latency impact.
 
 ## Hands-On Redo Guide
 
-Substitute your own AZ names throughout — referred to generically below as **AZ-A** and **AZ-B** within your region. Resource names below use the `menniboe-*` convention for consistency with other lab sessions.
+Substitute your own AZ names throughout — referred to generically below as **AZ-A** and **AZ-B** within your region. Resource names below use the `farm-*` convention for consistency with other lab sessions.
 
 ### Stage 1: Create & Attach an EBS Volume
 
-1. EC2 Console → Instances → launch or select an existing `t2.micro`, Amazon Linux 2 instance (`menniboe-web-a`).
+1. EC2 Console → Instances → launch or select an existing `t2.micro`, Amazon Linux 2 instance (`farm-web-a`).
 2. Note its AZ: instance page → **Networking** tab → *Availability zone*.
 3. Left nav → **Elastic Block Store → Volumes** → **Create volume**
    - Volume type: `gp3`
@@ -305,7 +305,7 @@ Substitute your own AZ names throughout — referred to generically below as **A
 
 ### Stage 5: Build & Launch from a Custom AMI
 
-1. Launch a fresh Amazon Linux 2 `t2.micro` (`menniboe-web-base`). Under *Advanced details* → **User data**:
+1. Launch a fresh Amazon Linux 2 `t2.micro` (`farm-web-base`). Under *Advanced details* → **User data**:
 
 ```bash
 #!/bin/bash
@@ -321,16 +321,16 @@ systemctl enable httpd
 sudo systemctl status httpd
 ```
 
-3. Instance → **Actions → Image and templates → Create image** → name `menniboe-demo-image` → Create image
+3. Instance → **Actions → Image and templates → Create image** → name `farm-demo-image` → Create image
 4. Left nav → **AMIs** → wait for status `pending` → `available`
 
-![Screenshot placeholder: AMIs console with menniboe-demo-image in "available" state](images/screenshot-stage5-ami-available.png)
+![Screenshot placeholder: AMIs console with farm-demo-image in "available" state](images/screenshot-stage5-ami-available.png)
 
-5. Launch a new instance (`menniboe-web-b`) → *Application and OS Images* → **My AMIs** tab → select `menniboe-demo-image`. *Advanced details* → User data (this time, only):
+5. Launch a new instance (`farm-web-b`) → *Application and OS Images* → **My AMIs** tab → select `farm-demo-image`. *Advanced details* → User data (this time, only):
 
 ```bash
 #!/bin/bash
-echo "Hello from Menniboe Farm" > /var/www/html/index.html
+echo "Hello from the farm" > /var/www/html/index.html
 ```
 
 6. Launch → open the public IP in a browser. It should load almost instantly — httpd was already baked into the AMI.
@@ -340,13 +340,13 @@ echo "Hello from Menniboe Farm" > /var/www/html/index.html
 
 ### Stage 6: Deploy EFS Across Two AZs
 
-1. EC2 → Security Groups → Create security group `sg-menniboe-efs-demo`, inbound rule: NFS (port 2049), source = itself.
+1. EC2 → Security Groups → Create security group `sg-farm-efs-demo`, inbound rule: NFS (port 2049), source = itself.
 2. EFS Console → **Create file system → Customize**
    - File system type: **Regional**
    - Backups: enabled
    - Lifecycle: transition to IA after 30 days, Archive after 90 (optional, illustrative)
    - Throughput mode: **Elastic**
-   - Network: default VPC, mount targets in all AZs, security group = `sg-menniboe-efs-demo`
+   - Network: default VPC, mount targets in all AZs, security group = `sg-farm-efs-demo`
    - Create → wait for **Available**
 3. Launch **Instance A** in AZ-A and **Instance B** in AZ-B (Amazon Linux 2, `t2.micro`). During launch, expand **File systems** → Add EFS file system → select yours → mount point `/mnt/efs/fs1` (auto-attaches the security group and mount script).
 4. Connect to Instance A (EC2 Instance Connect):
@@ -377,7 +377,7 @@ cat /mnt/efs/fs1/hello.txt
 2. EC2 → Instances → select all demo instances → **Terminate**
 3. EBS → Volumes → delete any leftover "available" volumes
 4. EBS → Snapshots → delete all demo snapshots
-5. EC2 → Security Groups → delete `sg-menniboe-efs-demo` and any auto-created `efs-sg-*` groups
+5. EC2 → Security Groups → delete `sg-farm-efs-demo` and any auto-created `efs-sg-*` groups
 
 > [!WARNING]
 > Security group deletion will fail with "still in use" until every dependent instance has fully finished terminating. Wait a minute and retry rather than assuming something is wrong.
