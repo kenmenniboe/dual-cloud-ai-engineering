@@ -48,7 +48,7 @@ Every lab folder follows the same layout:
 - [RDS, Aurora, ElastiCache](month2-foundations/week-05-databases/aws-rds-aurora-elasticache) · [DynamoDB, Glue, Athena](month2-foundations/week-05-databases/aws-databases-analytics-ml)
 
 ### Compute — Azure
-- [VM build, connect and disks](month2-foundations/week-07-compute/Azure/azure-vm-build-connect-disks) · [VM encryption, extensions and availability](month2-foundations/week-07-compute/Azure/azure-vm-encryption-extensions-availability)
+- [VM build, connect and disks](month2-foundations/week-07-compute/Azure/azure-vm-build-connect-disks) · [VM encryption, extensions and availability](month2-foundations/week-07-compute/Azure/azure-vm-encryption-extensions-availability) · [Scale sets and web apps](month2-foundations/week-07-compute/Azure/azure-scale-sets-web-apps)
 
 ### Application integration and serverless
 - [SQS, SNS, Kinesis, Firehose](month2-foundations/week-06-application-integration/AWS/aws-decoupling-messaging) · [Lambda, API Gateway, DynamoDB](month2-foundations/week-06-application-integration/AWS/aws-serverless)
